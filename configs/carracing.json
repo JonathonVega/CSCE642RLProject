@@ -1,0 +1,16 @@
+{
+  "environment": "CarRacing-v3",
+  "max_episode_steps": 1000,
+  "lap_complete_percent": 0.95,
+  "observation": "road-rays13-speed1-v1: 13 screenshot road ranges plus simulator speed / 100",
+  "actions": ["left_coast", "left_gas", "left_brake", "center_coast", "center_gas", "center_brake", "right_coast", "right_gas", "right_brake"],
+  "reward": "unmodified Gymnasium reward",
+  "train_seed_start": 0,
+  "train_seed_count": 100,
+  "validation_seed_start": 10000,
+  "validation_episodes": 5,
+  "test_seed_start": 20000,
+  "test_episodes": 30,
+  "training_steps": 1000000,
+  "performance_threshold": 700
+}

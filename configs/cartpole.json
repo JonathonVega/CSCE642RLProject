@@ -1,0 +1,18 @@
+{
+  "environment": "CartPole-v1",
+  "max_episode_steps": 500,
+  "observation": "native four state variables, no normalization",
+  "actions": [
+    "left",
+    "right"
+  ],
+  "reward": "unmodified Gymnasium reward",
+  "train_seed_start": 0,
+  "train_seed_count": 100,
+  "validation_seed_start": 10000,
+  "validation_episodes": 10,
+  "test_seed_start": 20000,
+  "test_episodes": 30,
+  "training_steps": 200000,
+  "performance_threshold": 475
+}
