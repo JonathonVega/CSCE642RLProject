@@ -1,0 +1,64 @@
+{
+  "environment": "CartPole-v1",
+  "algorithm": "NEAT",
+  "protocol": {
+    "environment": "CartPole-v1",
+    "max_episode_steps": 500,
+    "observation": "native four state variables, no normalization",
+    "actions": [
+      "left",
+      "right"
+    ],
+    "reward": "unmodified Gymnasium reward",
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "validation_episodes": 10,
+    "test_seed_start": 20000,
+    "test_episodes": 30,
+    "training_steps": 200000,
+    "performance_threshold": 475
+  },
+  "checkpoint": "runs\\neat_cartpole_s0\\best_policy.pkl",
+  "seed_start": 10000,
+  "seeds": [
+    10000,
+    10001,
+    10002,
+    10003,
+    10004
+  ],
+  "episodes": 5,
+  "mean_return": 500.0,
+  "episode_return_std": 0.0,
+  "success_rate": 1.0,
+  "evaluation_steps": 2500,
+  "videos": [
+    {
+      "episode": 0,
+      "env_seed": 10000,
+      "file": "videos/episode-000-seed-10000.mp4"
+    },
+    {
+      "episode": 1,
+      "env_seed": 10001,
+      "file": "videos/episode-001-seed-10001.mp4"
+    },
+    {
+      "episode": 2,
+      "env_seed": 10002,
+      "file": "videos/episode-002-seed-10002.mp4"
+    },
+    {
+      "episode": 3,
+      "env_seed": 10003,
+      "file": "videos/episode-003-seed-10003.mp4"
+    },
+    {
+      "episode": 4,
+      "env_seed": 10004,
+      "file": "videos/episode-004-seed-10004.mp4"
+    }
+  ],
+  "video_fps": 50
+}

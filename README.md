@@ -1,8 +1,12 @@
 # RL Final Project
 
-Fresh implementation based on the supplied October proposal and November literature survey.
-Scope: **DQN, PPO, NEAT** on **CartPole-v1, CarRacing-v3, Trackmania 2020**.
-Implemented milestones: **NEAT on CartPole and CarRacing**. See [CARRACING.md](CARRACING.md) for racing setup, the shared 14-input/nine-action adapter and commands. Trackmania, PPO and DQN remain future milestones.
+This CSCE 642 project compares NEAT, PPO and DQN across CartPole, CarRacing and
+Trackmania 2020. The current checkout runs **NEAT on CartPole-v1 and CarRacing-v3**.
+PPO, DQN and Trackmania are planned experiments.
+
+The runnable entry points are the Python scripts `neat_cartpole.py` and
+`neat_carracing_v2.py`. The commands below show how to execute each one with
+Python 3.11. [CarRacing v2](CARRACING_V2.md) uses 66 inputs and nine discrete actions.
 
 ## Collaboration layout
 
@@ -18,7 +22,7 @@ Implemented milestones: **NEAT on CartPole and CarRacing**. See [CARRACING.md](C
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before adding PPO or DQN. Those algorithms
 are not implemented yet. Changes to shared observations, seeds, actions or rewards
-must be agreed by both partners. No GitHub repository has been initialized or published.
+must be agreed by both partners.
 
 The original root `neat_cartpole.ini` is retained only as an archived compatibility
 reference; training now reads `configs/neat_cartpole.ini`.
@@ -34,12 +38,31 @@ py -3.11 -m venv .venv
 
 NEAT runs on CPU; no PyTorch or CUDA installation is needed for this milestone.
 
-## First experiment
+## Quick start with saved policies
+
+After setup, run these commands in PowerShell from the repository root.
+Each command evaluates a committed NEAT checkpoint for one validation episode.
+The demos run on CPU without opening a game window or retraining the policies.
 
 ```powershell
-.\.venv\Scripts\python.exe neat_cartpole.py baseline --out runs/random_cartpole
-.\.venv\Scripts\python.exe neat_cartpole.py train --steps 200000 --seed 0 --out runs/neat_cartpole_s0
-.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/neat_cartpole_s0/best_policy.pkl --out runs/neat_cartpole_s0_test
+$demo = "runs/grader_demo_$([guid]::NewGuid().ToString('N'))"
+.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/neat_cartpole_s0/best_policy.pkl --seed-start 10000 --episodes 1 --out "$demo/cartpole"
+.\.venv\Scripts\python.exe neat_carracing_v2.py evaluate --checkpoint runs/neat_carracing_v2_s0_pilot/best_policy.pkl --seed-start 10003 --episodes 1 --out "$demo/carracing"
+```
+
+Each output directory contains `summary.json` and `episodes.csv`. The unique output
+path lets the demo run repeatedly alongside the archived results. The CarRacing
+command uses the configured 1,000-step episode limit. For the separate 2,500-step
+diagnostic, see the [archived results and recordings](runs/carracing/neat/README.md).
+The archived CarRacing policy finished two of five validation laps under that
+extended limit.
+
+## Train a fresh CartPole policy
+
+```powershell
+.\.venv\Scripts\python.exe neat_cartpole.py baseline --out runs/cartpole/random_new
+.\.venv\Scripts\python.exe neat_cartpole.py train --steps 200000 --seed 0 --out runs/cartpole/neat/s0_train
+.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/cartpole/neat/s0_train/best_policy.pkl --out runs/cartpole/neat/s0_test
 ```
 
 The 200,000-step budget is a starting configuration, not a finalized comparison budget.
@@ -49,13 +72,13 @@ the same environment seed pools. Do not tune parameters based on final test resu
 Watch a frozen policy (does not train):
 
 ```powershell
-.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/neat_cartpole_s0/best_policy.pkl --episodes 5 --render --out runs/neat_cartpole_s0_watch
+.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/cartpole/neat/s0_train/best_policy.pkl --episodes 5 --render --out runs/cartpole/neat/s0_watch
 ```
 
 Resume a normally completed run with a larger TOTAL target:
 
 ```powershell
-.\.venv\Scripts\python.exe neat_cartpole.py train --steps 400000 --resume runs/neat_cartpole_s0/population.pkl --out runs/neat_cartpole_s0
+.\.venv\Scripts\python.exe neat_cartpole.py train --steps 400000 --resume runs/cartpole/neat/s0_train/population.pkl --out runs/cartpole/neat/s0_train
 ```
 
 Resume restores the original population, evolutionary RNG, settings and counters;
@@ -92,7 +115,7 @@ from trusted sources. New experiments require an empty output directory.
 
 1. Confirm NEAT exceeds the random baseline on CartPole across independent runs.
 2. Agree with the partner on budgets, validation allowance and shared interfaces for DQN/PPO.
-3. Validate and train the implemented CarRacing adapter with 14 inputs and nine steering/throttle actions.
+3. Compare the algorithms using the shared CarRacing v2 adapter with 66 inputs and nine actions.
 4. Add Trackmania through TMRL with the same nine abstract actions. Finalize whether
    its 77 primary lidar/speed features need additional action history for real-time delays.
 5. Test held-out tracks; leave recurrence and reduced visibility for later experiments.
@@ -104,7 +127,7 @@ CarRacing scripts do not meet the new proposal's nine-action comparison design.
 
 ## Presentation videos
 
-Both `neat_cartpole.py evaluate` and `neat_carracing.py evaluate` accept
+`neat_cartpole.py evaluate` and `neat_carracing_v2.py evaluate` accept
 `--record-video`. This also works with the random `baseline` command. Each episode
 is saved under the fresh output folder's `videos/` directory as an H.264 MP4 named
 by episode index and environment seed. `summary.json` maps videos to seeds.
@@ -119,8 +142,8 @@ Use a new output folder for each invocation. Compare saved policies on the same
 validation seeds for progress clips; do not tune on held-out test videos.
 
 ```powershell
-.\.venv\Scripts\python.exe neat_carracing.py evaluate --checkpoint runs/neat_carracing_s0_pilot/best_policy.pkl --seed-start 10000 --episodes 5 --record-video --out runs/neat_carracing_s0_video
-.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/neat_cartpole_s0/best_policy.pkl --seed-start 10000 --episodes 5 --record-video --out runs/neat_cartpole_s0_video
+.\.venv\Scripts\python.exe neat_carracing_v2.py evaluate --checkpoint runs/neat_carracing_v2_s0_pilot/best_policy.pkl --seed-start 10003 --episodes 1 --record-video --out runs/carracing/neat/s0_demo_video
+.\.venv\Scripts\python.exe neat_cartpole.py evaluate --checkpoint runs/neat_cartpole_s0/best_policy.pkl --seed-start 10000 --episodes 1 --record-video --out runs/cartpole/neat/s0_demo_video
 ```
 
 ## CarRacing recovery version

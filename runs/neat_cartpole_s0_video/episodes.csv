@@ -1,0 +1,6 @@
+env_seed,return_,steps,success,terminated,truncated
+10000,500.0,500,True,False,True
+10001,500.0,500,True,False,True
+10002,500.0,500,True,False,True
+10003,500.0,500,True,False,True
+10004,500.0,500,True,False,True

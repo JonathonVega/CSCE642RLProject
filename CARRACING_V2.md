@@ -40,7 +40,7 @@ the sampled track changes between generations. This has noisier fitness than thr
 tracks per genome and is a development setting, not a final comparison protocol.
 
 ```powershell
-.\.venv\Scripts\python.exe neat_carracing_v2.py train --steps 100000 --population 12 --episodes-per-genome 1 --seed 0 --out runs/neat_carracing_v2_s0_pilot
+.\.venv\Scripts\python.exe neat_carracing_v2.py train --steps 100000 --population 12 --episodes-per-genome 1 --seed 0 --out runs/carracing/neat/s0_train
 ```
 
 At most about 12,000 training steps per generation, plus 5,000 validation steps, rather
@@ -52,7 +52,7 @@ development, not an isolated ablation proving that the new features improve retu
 Watch validation performance and the added information:
 
 ```powershell
-.\.venv\Scripts\python.exe neat_carracing_v2.py evaluate --checkpoint runs/neat_carracing_v2_s0_pilot/best_policy.pkl --seed-start 10000 --episodes 1 --record-video --diagnostics --out runs/neat_carracing_v2_s0_diagnostics
+.\.venv\Scripts\python.exe neat_carracing_v2.py evaluate --checkpoint runs/carracing/neat/s0_train/best_policy.pkl --seed-start 10000 --episodes 1 --record-video --diagnostics --out runs/carracing/neat/s0_train_diagnostics
 ```
 
 Diagnostic videos add a blue occupancy grid and green nearest-road marker. Trace CSVs

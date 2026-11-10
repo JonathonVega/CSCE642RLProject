@@ -1,0 +1,11 @@
+{
+  "environment": "CartPole-v1",
+  "algorithm": "NEAT",
+  "checkpoint": "runs\\neat_cartpole_pilot\\best_policy.pkl",
+  "seed_start": 20000,
+  "episodes": 30,
+  "mean_return": 494.56666666666666,
+  "episode_return_std": 13.918053823082529,
+  "success_rate": 0.7666666666666667,
+  "evaluation_steps": 14837
+}

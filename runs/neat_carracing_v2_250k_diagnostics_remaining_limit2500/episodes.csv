@@ -1,0 +1,5 @@
+env_seed,return_,steps,success,terminated,truncated,coverage,completion_steps
+10000,612.1794871794499,2500,False,False,True,0.8621794871794872,
+10002,671.3836477987011,2500,False,False,True,0.9213836477987422,
+10003,818.5999999999706,1814,True,True,False,1.0,1814
+10004,758.19999999996,2418,True,True,False,1.0,2418

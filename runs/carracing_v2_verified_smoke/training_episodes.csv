@@ -1,0 +1,5 @@
+generation,genome,training_steps,env_seed,return_,steps,success,terminated,truncated,coverage,completion_steps
+0,1,1000,85,-92.50936329587915,1000,False,False,True,0.00749063670411985,
+0,2,2000,85,-88.76404494381944,1000,False,False,True,0.011235955056179775,
+0,3,3000,85,-85.0187265917597,1000,False,False,True,0.0149812734082397,
+0,4,4000,85,-88.76404494381944,1000,False,False,True,0.011235955056179775,

@@ -1,0 +1,11 @@
+{
+  "environment": "CartPole-v1",
+  "algorithm": "random",
+  "checkpoint": null,
+  "seed_start": 20000,
+  "episodes": 30,
+  "mean_return": 24.466666666666665,
+  "episode_return_std": 13.068367236277918,
+  "success_rate": 0.0,
+  "evaluation_steps": 734
+}

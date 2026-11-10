@@ -1,0 +1,2 @@
+env_seed,return_,steps,success,terminated,truncated,coverage,completion_steps
+10001,-12.121212121212283,1000,False,False,True,0.08787878787878788,

@@ -78,9 +78,7 @@ remain supported. Interrupted-generation resume limitations are in README.md.
 4. Review shared-contract changes together through pull requests.
 5. Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` before merging.
 
-Commit source, configs, tests and documentation. Do not commit `.venv`, `runs`, model
-checkpoints or secrets. Share large artifacts separately. If publishing summary results,
-use a tracked `results/` directory with compact metrics and exact run configuration.
+Commit source, configs, tests, documentation and experiment outputs. Follow the [run layout](runs/README.md) for logs, checkpoints and videos. Keep virtual environments and secrets excluded.
 No algorithm owner is fixed in the code or project structure.
 
 For CarRacing evaluation, pass env_factory=carracing.make_environment, success_fn=carracing.success and protocol=carracing.SPEC.to_dict() to evaluate_policy. The same NEAT training loop now accepts an adapter argument.

@@ -1,0 +1,2 @@
+generation,training_steps,validation_steps,mean_fitness,best_fitness,validation_return,validation_success,nodes,connections,wall_seconds
+0,4000,1000,-88.76404494381943,-85.0187265917597,-87.17948717948647,0.0,9,594,61.05150530021638

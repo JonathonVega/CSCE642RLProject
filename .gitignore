@@ -2,7 +2,6 @@
 .venv*/
 __pycache__/
 *.py[cod]
-runs/
 .pytest_cache/
 .env
 .env.*
@@ -10,3 +9,9 @@ runs/
 *.pkl
 *.pt
 *.pth
+
+# Keep experiment checkpoints inside runs
+!/runs/**/*.pkl
+!/runs/**/*.pt
+!/runs/**/*.pth
+/runs/**/*.tmp

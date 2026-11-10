@@ -1,0 +1,53 @@
+{
+  "environment": "CarRacing-v3",
+  "algorithm": "NEAT",
+  "protocol": {
+    "environment": "CarRacing-v3",
+    "max_episode_steps": 2500,
+    "lap_complete_percent": 0.95,
+    "observation": "road-rays13-grid48-nearest4-speed1-v2: visible screenshot road recovery plus simulator speed / 100; recovery mask excludes car x43:54 y67:84 and HUD",
+    "actions": [
+      "left_coast",
+      "left_gas",
+      "left_brake",
+      "center_coast",
+      "center_gas",
+      "center_brake",
+      "right_coast",
+      "right_gas",
+      "right_brake"
+    ],
+    "reward": "unmodified Gymnasium reward",
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "validation_episodes": 5,
+    "test_seed_start": 20000,
+    "test_episodes": 30,
+    "training_steps": 1000000,
+    "performance_threshold": 700,
+    "evaluation_kind": "extended_limit_diagnostic",
+    "benchmark_max_episode_steps": 1000
+  },
+  "checkpoint": "runs\\neat_carracing_v2_s0_pilot\\best_policy.pkl",
+  "seed_start": 10001,
+  "seeds": [
+    10001
+  ],
+  "episodes": 1,
+  "mean_return": 598.4848484848085,
+  "episode_return_std": 0.0,
+  "success_rate": 0.0,
+  "evaluation_steps": 2500,
+  "mean_coverage": 0.8484848484848485,
+  "mean_completion_steps": null,
+  "videos": [
+    {
+      "episode": 0,
+      "env_seed": 10001,
+      "file": "videos/episode-000-seed-10001.mp4",
+      "trace": "videos/episode-000-seed-10001-trace.csv"
+    }
+  ],
+  "video_fps": 50
+}

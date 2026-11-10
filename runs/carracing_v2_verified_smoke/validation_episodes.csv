@@ -1,0 +1,2 @@
+generation,training_steps,env_seed,return_,steps,success,terminated,truncated,coverage,completion_steps
+0,4000,10000,-87.17948717948647,1000,False,False,True,0.01282051282051282,
