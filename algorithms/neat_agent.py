@@ -20,11 +20,13 @@ def policy(genome, config):
 
 
 def load_policy(path, adapter=cartpole):
-    SPEC = adapter.SPEC
-    ENV = SPEC.environment
     """Load a trusted frozen policy; returns callable(observation) -> action index."""
     with Path(path).open('rb') as f:
-        saved = pickle.load(f)
+        return policy_from_checkpoint(pickle.load(f), adapter)
+
+
+def policy_from_checkpoint(saved, adapter=cartpole):
+    ENV = adapter.SPEC.environment
     if saved.get('kind') != 'policy' or saved.get('environment') != ENV:
         raise ValueError(f'Expected a {ENV} policy checkpoint.')
     adapter.check_protocol(saved)

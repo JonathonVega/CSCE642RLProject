@@ -1,0 +1,17 @@
+{
+  "hidden": [
+    64,
+    64
+  ],
+  "activation": "tanh",
+  "learning_rate": 0.0003,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_eps": 0.2,
+  "value_coef": 0.5,
+  "entropy_coef": 0.01,
+  "rollout_steps": 1024,
+  "update_epochs": 10,
+  "minibatch_size": 64,
+  "max_grad_norm": 0.5
+}

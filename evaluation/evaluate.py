@@ -66,12 +66,13 @@ def evaluate(args, adapter=None):
         from environments import cartpole as adapter
     SPEC = adapter.SPEC
     if args.checkpoint:
-        from algorithms.neat_agent import load_policy
-        act = load_policy(args.checkpoint, adapter=adapter)
+        from algorithms import load_policy
+        act, algorithm = load_policy(args.checkpoint, adapter=adapter)
     else:
         rng = np.random.default_rng(args.seed)
         act = lambda _: int(rng.integers(len(SPEC.actions)))
-    summary = evaluate_policy(act, algorithm='NEAT' if args.checkpoint else 'random',
+        algorithm = 'random'
+    summary = evaluate_policy(act, algorithm=algorithm,
                               out=args.out, seeds=range(args.seed_start, args.seed_start + args.episodes),
                               render=args.render, checkpoint=args.checkpoint,
                               env_factory=adapter.make_environment, success_fn=adapter.success,

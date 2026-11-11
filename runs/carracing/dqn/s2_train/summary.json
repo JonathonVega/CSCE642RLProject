@@ -1,0 +1,10 @@
+{
+  "training_steps": 252000,
+  "validation_steps": 105000,
+  "best_validation": 119.68777440475458,
+  "threshold_steps": null,
+  "algorithm": "DQN",
+  "rounds": 21,
+  "requested_training_steps": 250000,
+  "wall_seconds": 12077.367663700003
+}
