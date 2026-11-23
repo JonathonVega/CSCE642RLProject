@@ -1,5 +1,6 @@
 """Frozen evaluation independent of the algorithm's checkpoint format."""
 import json
+from functools import partial
 import numpy as np
 from environments.cartpole import SPEC, make_environment
 from evaluation.episodes import run_episode
@@ -71,10 +72,20 @@ def evaluate(args, adapter=None):
     else:
         rng = np.random.default_rng(args.seed)
         act = lambda _: int(rng.integers(len(SPEC.actions)))
+    protocol = SPEC.to_dict()
+    env_factory = adapter.make_environment
+    limit = getattr(args, 'max_episode_steps', None)
+    if limit is not None:
+        if protocol['environment'] != 'Trackmania2020' or limit < 1:
+            raise ValueError('Episode-limit override requires Trackmania and a positive limit.')
+        env_factory = partial(env_factory, max_episode_steps=limit)
+        protocol.update(max_episode_steps=limit,
+                        benchmark_max_episode_steps=SPEC.max_episode_steps,
+                        evaluation_kind='episode_limit_diagnostic')
     summary = evaluate_policy(act, algorithm='NEAT' if args.checkpoint else 'random',
                               out=args.out, seeds=range(args.seed_start, args.seed_start + args.episodes),
                               render=args.render, checkpoint=args.checkpoint,
-                              env_factory=adapter.make_environment, success_fn=adapter.success,
-                              protocol=SPEC.to_dict(), record_video=getattr(args, 'record_video', False),
+                              env_factory=env_factory, success_fn=adapter.success,
+                              protocol=protocol, record_video=getattr(args, 'record_video', False),
                               diagnostics=getattr(args, 'diagnostics', False))
     print(json.dumps(summary, indent=2))

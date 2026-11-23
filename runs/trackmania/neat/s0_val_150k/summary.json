@@ -1,0 +1,44 @@
+{
+  "environment": "real-time-gym-v1",
+  "algorithm": "NEAT",
+  "protocol": {
+    "environment": "Trackmania2020",
+    "track": "tmrl-train",
+    "max_episode_steps": 1000,
+    "observation": "lidar76-speed1-actionhistory6-v2, speed/1000 lidar/500 clipped",
+    "actions": [
+      "left_coast",
+      "left_gas",
+      "left_brake",
+      "center_coast",
+      "center_gas",
+      "center_brake",
+      "right_coast",
+      "right_gas",
+      "right_brake"
+    ],
+    "reward": "unchanged TMRL reference-trajectory reward and finish bonus",
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "validation_episodes": 2,
+    "test_seed_start": 20000,
+    "test_episodes": 5,
+    "training_steps": 50000,
+    "performance_threshold": 100
+  },
+  "checkpoint": "runs\\trackmania\\neat\\s0_train\\best_policy.pkl",
+  "seed_start": 20000,
+  "seeds": [
+    20000,
+    20001,
+    20002,
+    20003,
+    20004
+  ],
+  "episodes": 5,
+  "mean_return": 97.09200000651181,
+  "episode_return_std": 21.26042094653093,
+  "success_rate": 0.0,
+  "evaluation_steps": 4398
+}

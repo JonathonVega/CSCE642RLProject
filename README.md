@@ -150,3 +150,9 @@ validation seeds for progress clips; do not tune on held-out test videos.
 
 See [CARRACING_V2.md](CARRACING_V2.md) for the new 66-input recovery representation and fresh-training commands. The old neat_carracing.py entry point remains v1; neat_carracing_v2.py selects v2. Use the same version for all compared algorithms.
 
+
+## Trackmania setup
+
+See [TRACKMANIA.md](TRACKMANIA.md) for the separate TMRL environment, game setup,
+shared nine-action adapter and NEAT smoke-run commands. The Trackmania integration
+has package/interface checks. Live driving must be verified with the game running.

@@ -1,0 +1,250 @@
+{
+  "checkpoint_selected_at_training_steps": 125087,
+  "checkpoint_generation": 52,
+  "episodes": [
+    {
+      "file": "episode-000-trace.csv",
+      "steps": 595,
+      "return_": 81.84999985061586,
+      "actions": {
+        "center_gas": 462,
+        "right_coast": 133
+      },
+      "final_speed": 0.022809993475675583,
+      "inputs_finite": true,
+      "reproduces_actions": true,
+      "latest_lidar_changed_frames": 593,
+      "median_top_output_gap": 3.735012299443952e-12,
+      "top_gap_under_1e_6_count": 595,
+      "last_15_steps": [
+        {
+          "step": "581",
+          "action_name": "right_coast",
+          "speed": "27.346532821655273",
+          "next_speed": "7.986759662628174",
+          "reward": "0.029999999329447746"
+        },
+        {
+          "step": "582",
+          "action_name": "right_coast",
+          "speed": "7.986759662628174",
+          "next_speed": "5.384030342102051",
+          "reward": "0.009999999776482582"
+        },
+        {
+          "step": "583",
+          "action_name": "center_gas",
+          "speed": "5.384030342102051",
+          "next_speed": "1.9338188171386719",
+          "reward": "0.009999999776482582"
+        },
+        {
+          "step": "584",
+          "action_name": "center_gas",
+          "speed": "1.9338188171386719",
+          "next_speed": "0.6871560215950012",
+          "reward": "0.009999999776482582"
+        },
+        {
+          "step": "585",
+          "action_name": "right_coast",
+          "speed": "0.6871560215950012",
+          "next_speed": "0.7439248561859131",
+          "reward": "0.0"
+        },
+        {
+          "step": "586",
+          "action_name": "right_coast",
+          "speed": "0.7439248561859131",
+          "next_speed": "0.7280495762825012",
+          "reward": "0.0"
+        },
+        {
+          "step": "587",
+          "action_name": "center_gas",
+          "speed": "0.7280495762825012",
+          "next_speed": "0.6544760465621948",
+          "reward": "0.0"
+        },
+        {
+          "step": "588",
+          "action_name": "right_coast",
+          "speed": "0.6544760465621948",
+          "next_speed": "0.37514203786849976",
+          "reward": "0.0"
+        },
+        {
+          "step": "589",
+          "action_name": "right_coast",
+          "speed": "0.37514203786849976",
+          "next_speed": "0.23657308518886566",
+          "reward": "0.0"
+        },
+        {
+          "step": "590",
+          "action_name": "center_gas",
+          "speed": "0.23657308518886566",
+          "next_speed": "0.24614202976226807",
+          "reward": "0.0"
+        },
+        {
+          "step": "591",
+          "action_name": "center_gas",
+          "speed": "0.24614202976226807",
+          "next_speed": "0.2447010725736618",
+          "reward": "0.0"
+        },
+        {
+          "step": "592",
+          "action_name": "right_coast",
+          "speed": "0.2447010725736618",
+          "next_speed": "0.22444279491901398",
+          "reward": "0.0"
+        },
+        {
+          "step": "593",
+          "action_name": "right_coast",
+          "speed": "0.22444279491901398",
+          "next_speed": "0.06912192702293396",
+          "reward": "0.0"
+        },
+        {
+          "step": "594",
+          "action_name": "center_gas",
+          "speed": "0.06912192702293396",
+          "next_speed": "0.020539678633213043",
+          "reward": "0.0"
+        },
+        {
+          "step": "595",
+          "action_name": "center_gas",
+          "speed": "0.020539678633213043",
+          "next_speed": "0.022809993475675583",
+          "reward": "0.0"
+        }
+      ]
+    },
+    {
+      "file": "episode-001-trace.csv",
+      "steps": 1207,
+      "return_": 166.5900001451373,
+      "actions": {
+        "center_gas": 980,
+        "right_coast": 227
+      },
+      "final_speed": 0.44528764486312866,
+      "inputs_finite": true,
+      "reproduces_actions": true,
+      "latest_lidar_changed_frames": 1206,
+      "median_top_output_gap": 3.057332165212756e-12,
+      "top_gap_under_1e_6_count": 1207,
+      "last_15_steps": [
+        {
+          "step": "1193",
+          "action_name": "center_gas",
+          "speed": "12.008243560791016",
+          "next_speed": "9.594738960266113",
+          "reward": "0.029999999329447746"
+        },
+        {
+          "step": "1194",
+          "action_name": "right_coast",
+          "speed": "9.594738960266113",
+          "next_speed": "8.331559181213379",
+          "reward": "0.029999999329447746"
+        },
+        {
+          "step": "1195",
+          "action_name": "center_gas",
+          "speed": "8.331559181213379",
+          "next_speed": "4.889554023742676",
+          "reward": "0.029999999329447746"
+        },
+        {
+          "step": "1196",
+          "action_name": "center_gas",
+          "speed": "4.889554023742676",
+          "next_speed": "2.5557713508605957",
+          "reward": "0.009999999776482582"
+        },
+        {
+          "step": "1197",
+          "action_name": "center_gas",
+          "speed": "2.5557713508605957",
+          "next_speed": "1.7985340356826782",
+          "reward": "0.0"
+        },
+        {
+          "step": "1198",
+          "action_name": "center_gas",
+          "speed": "1.7985340356826782",
+          "next_speed": "1.2276995182037354",
+          "reward": "0.0"
+        },
+        {
+          "step": "1199",
+          "action_name": "center_gas",
+          "speed": "1.2276995182037354",
+          "next_speed": "1.0009018182754517",
+          "reward": "0.0"
+        },
+        {
+          "step": "1200",
+          "action_name": "center_gas",
+          "speed": "1.0009018182754517",
+          "next_speed": "0.8899511694908142",
+          "reward": "0.0"
+        },
+        {
+          "step": "1201",
+          "action_name": "center_gas",
+          "speed": "0.8899511694908142",
+          "next_speed": "0.5747080445289612",
+          "reward": "0.0"
+        },
+        {
+          "step": "1202",
+          "action_name": "right_coast",
+          "speed": "0.5747080445289612",
+          "next_speed": "0.6402456164360046",
+          "reward": "0.0"
+        },
+        {
+          "step": "1203",
+          "action_name": "center_gas",
+          "speed": "0.6402456164360046",
+          "next_speed": "0.6824271082878113",
+          "reward": "0.0"
+        },
+        {
+          "step": "1204",
+          "action_name": "center_gas",
+          "speed": "0.6824271082878113",
+          "next_speed": "0.5514034628868103",
+          "reward": "0.0"
+        },
+        {
+          "step": "1205",
+          "action_name": "center_gas",
+          "speed": "0.5514034628868103",
+          "next_speed": "0.0549330934882164",
+          "reward": "0.0"
+        },
+        {
+          "step": "1206",
+          "action_name": "center_gas",
+          "speed": "0.0549330934882164",
+          "next_speed": "0.10989712178707123",
+          "reward": "0.0"
+        },
+        {
+          "step": "1207",
+          "action_name": "center_gas",
+          "speed": "0.10989712178707123",
+          "next_speed": "0.44528764486312866",
+          "reward": "0.0"
+        }
+      ]
+    }
+  ]
+}
