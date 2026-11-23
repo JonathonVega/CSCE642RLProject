@@ -1,0 +1,79 @@
+{
+  "protocol": {
+    "environment": "CarRacing-v3",
+    "max_episode_steps": 1000,
+    "lap_complete_percent": 0.95,
+    "observation": "road-rays13-grid48-nearest4-speed1-v2: visible screenshot road recovery plus simulator speed / 100; recovery mask excludes car x43:54 y67:84 and HUD",
+    "actions": [
+      "left_coast",
+      "left_gas",
+      "left_brake",
+      "center_coast",
+      "center_gas",
+      "center_brake",
+      "right_coast",
+      "right_gas",
+      "right_brake"
+    ],
+    "reward": "unmodified Gymnasium reward",
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "validation_episodes": 5,
+    "test_seed_start": 20000,
+    "test_episodes": 30,
+    "training_steps": 1000000,
+    "performance_threshold": 700
+  },
+  "algorithm": "DQN",
+  "environment": "CarRacing-v3",
+  "max_episode_steps": 1000,
+  "observation": "road-rays13-grid48-nearest4-speed1-v2: visible screenshot road recovery plus simulator speed / 100; recovery mask excludes car x43:54 y67:84 and HUD",
+  "actions": [
+    "left_coast",
+    "left_gas",
+    "left_brake",
+    "center_coast",
+    "center_gas",
+    "center_brake",
+    "right_coast",
+    "right_gas",
+    "right_brake"
+  ],
+  "reward": "unmodified Gymnasium reward",
+  "settings": {
+    "seed": 100,
+    "episodes_per_round": 12,
+    "run_label": "tuning-A",
+    "hyperparameter_file": "configs/tuning/dqn_carracing_v2_A.json",
+    "validation_episodes": 5,
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "test_seed_start": 20000
+  },
+  "hyperparameters": {
+    "hidden": [
+      256,
+      256
+    ],
+    "activation": "relu",
+    "learning_rate": 0.0005,
+    "gamma": 0.99,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 100000,
+    "buffer_capacity": 100000,
+    "batch_size": 64,
+    "warmup_steps": 2000,
+    "update_every": 1,
+    "target_sync_every": 1000,
+    "max_grad_norm": 10.0
+  },
+  "torch_threads": 1,
+  "packages": {
+    "gymnasium": "1.2.3",
+    "torch": "2.15.0",
+    "numpy": "2.5.4"
+  }
+}

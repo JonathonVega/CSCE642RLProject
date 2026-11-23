@@ -1,0 +1,12 @@
+{
+  "training_steps": 132000,
+  "validation_steps": 55000,
+  "best_validation": -71.19374760884224,
+  "threshold_steps": null,
+  "algorithm": "DQN",
+  "run_label": "tuning-D",
+  "hyperparameter_file": "configs/tuning/dqn_carracing_v2_D.json",
+  "rounds": 11,
+  "requested_training_steps": 125000,
+  "wall_seconds": 8824.932622799995
+}

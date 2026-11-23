@@ -111,9 +111,17 @@ def train(args, adapter=cartpole, algorithm='dqn'):
         adapter.check_protocol(state)
         settings, hyperparameters = state['settings'], state['hyperparameters']
     else:
-        hyperparameters = load_hyperparameters(algorithm, adapter)
+        source = getattr(args, 'hyperparameters', None)
+        if source:
+            hyperparameters = json.loads(Path(source).read_text())
+        else:
+            source = ROOT / 'configs' / f'{algorithm}_{adapter_key(adapter)}.json'
+            hyperparameters = load_hyperparameters(algorithm, adapter)
         fresh(out)
         settings = dict(seed=args.seed, episodes_per_round=args.episodes_per_round,
+                        run_label=getattr(args, 'run_label', 'untuned'),
+                        hyperparameter_file=Path(source).resolve().relative_to(ROOT).as_posix()
+                        if Path(source).resolve().is_relative_to(ROOT) else str(source),
                         validation_episodes=args.validation_episodes,
                         train_seed_start=SPEC.train_seed_start, train_seed_count=SPEC.train_seed_count,
                         validation_seed_start=SPEC.validation_seed_start, test_seed_start=SPEC.test_seed_start)
@@ -148,7 +156,8 @@ def train(args, adapter=cartpole, algorithm='dqn'):
         env.close()
     summary = {key: state[key] for key in ['training_steps', 'validation_steps',
                'best_validation', 'threshold_steps']}
-    summary.update(algorithm=NAME, rounds=state['round'], requested_training_steps=args.steps,
+    summary.update(algorithm=NAME, run_label=settings.get('run_label', 'untuned'),
+                   hyperparameter_file=settings.get('hyperparameter_file'), rounds=state['round'], requested_training_steps=args.steps,
                    wall_seconds=time.perf_counter() - started)
     (out / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps(summary, indent=2))

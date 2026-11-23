@@ -33,6 +33,10 @@ def main(environment='cartpole', algorithm='neat'):
         tr.add_argument('--episodes-per-round', type=int, default=population * episodes_per_genome,
                         help='Training episodes between validation passes. Match the NEAT run: '
                              'population x episodes per genome.')
+        tr.add_argument('--hyperparameters', type=Path,
+                        help=f'Hyperparameter JSON (default: configs/{algorithm}_{environment}.json, the untuned settings)')
+        tr.add_argument('--run-label', default='untuned',
+                        help='Recorded in run.json and summary.json, e.g. untuned, tuning-B, tuned')
     tr.add_argument('--validation-episodes', type=int, default=SPEC.validation_episodes)
     tr.add_argument('--seed', type=int, default=0)
     tr.add_argument('--resume', type=Path)
@@ -48,6 +52,9 @@ def main(environment='cartpole', algorithm='neat'):
         ev.add_argument('--record-video', action='store_true', help='Save one MP4 per episode under OUT/videos')
         if environment in ('carracing', 'carracing_v2'):
             ev.add_argument('--diagnostics', action='store_true', help='Add observation/ray overlays and per-step CSV traces; requires --record-video')
+        if environment == 'carracing_v2':
+            ev.add_argument('--max-episode-steps', type=int,
+                            help='Extended evaluation limit per attempt (e.g. 2500); training always uses the configured limit')
         if name == 'evaluate':
             ev.add_argument('--checkpoint', type=Path, required=True)
         else:
