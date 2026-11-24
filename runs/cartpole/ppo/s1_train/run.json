@@ -1,0 +1,61 @@
+{
+  "protocol": {
+    "environment": "CartPole-v1",
+    "max_episode_steps": 500,
+    "observation": "native four state variables, no normalization",
+    "actions": [
+      "left",
+      "right"
+    ],
+    "reward": "unmodified Gymnasium reward",
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "validation_episodes": 10,
+    "test_seed_start": 20000,
+    "test_episodes": 30,
+    "training_steps": 200000,
+    "performance_threshold": 475
+  },
+  "algorithm": "PPO",
+  "environment": "CartPole-v1",
+  "max_episode_steps": 500,
+  "observation": "native four state variables, no normalization",
+  "actions": [
+    "left",
+    "right"
+  ],
+  "reward": "unmodified Gymnasium reward",
+  "settings": {
+    "seed": 1,
+    "episodes_per_round": 150,
+    "validation_episodes": 10,
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "test_seed_start": 20000
+  },
+  "hyperparameters": {
+    "hidden": [
+      64,
+      64
+    ],
+    "activation": "tanh",
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_eps": 0.2,
+    "value_coef": 0.5,
+    "entropy_coef": 0.01,
+    "rollout_steps": 1024,
+    "update_epochs": 10,
+    "minibatch_size": 64,
+    "max_grad_norm": 0.5
+  },
+  "torch_threads": 1,
+  "packages": {
+    "gymnasium": "1.2.3",
+    "torch": "2.15.0",
+    "numpy": "2.5.4"
+  }
+}

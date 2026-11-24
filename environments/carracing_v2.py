@@ -44,11 +44,12 @@ def features(image, speed):
 
 
 class RacingAdapter(v1.RacingAdapter):
-    def __init__(self, render=False, *, render_mode=None):
+    def __init__(self, render=False, *, render_mode=None, max_episode_steps=None):
         # Explicit v2 protocol construction; do not silently inherit editable v1 limits.
+        # max_episode_steps overrides the limit only for extended evaluation, never training.
         gym.Wrapper.__init__(self, gym.make(SPEC.environment, continuous=True,
             domain_randomize=False, lap_complete_percent=SPEC.lap_complete_percent,
-            max_episode_steps=SPEC.max_episode_steps,
+            max_episode_steps=max_episode_steps or SPEC.max_episode_steps,
             render_mode=render_mode if render_mode is not None else ('human' if render else None)))
         self.action_space = gym.spaces.Discrete(9)
         self.observation_space = gym.spaces.Box(0, 1, shape=(INPUT_SIZE,), dtype=np.float32)
@@ -71,8 +72,8 @@ class RacingAdapter(v1.RacingAdapter):
         return data
 
 
-def make_environment(render=False, *, render_mode=None):
-    return RacingAdapter(render, render_mode=render_mode)
+def make_environment(render=False, *, render_mode=None, max_episode_steps=None):
+    return RacingAdapter(render, render_mode=render_mode, max_episode_steps=max_episode_steps)
 
 
 def check_protocol(checkpoint):

@@ -1,0 +1,10 @@
+{
+  "training_steps": 200428,
+  "validation_steps": 19368,
+  "best_validation": 500.0,
+  "threshold_steps": 50428,
+  "algorithm": "PPO",
+  "rounds": 4,
+  "requested_training_steps": 200000,
+  "wall_seconds": 262.91703140000027
+}

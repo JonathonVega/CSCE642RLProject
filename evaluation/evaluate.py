@@ -67,22 +67,32 @@ def evaluate(args, adapter=None):
         from environments import cartpole as adapter
     SPEC = adapter.SPEC
     if args.checkpoint:
-        from algorithms.neat_agent import load_policy
-        act = load_policy(args.checkpoint, adapter=adapter)
+        from algorithms import load_policy
+        act, algorithm = load_policy(args.checkpoint, adapter=adapter)
     else:
         rng = np.random.default_rng(args.seed)
         act = lambda _: int(rng.integers(len(SPEC.actions)))
+        algorithm = 'random'
     protocol = SPEC.to_dict()
     env_factory = adapter.make_environment
     limit = getattr(args, 'max_episode_steps', None)
     if limit is not None:
-        if protocol['environment'] != 'Trackmania2020' or limit < 1:
-            raise ValueError('Episode-limit override requires Trackmania and a positive limit.')
+        if protocol['environment'] == 'Trackmania2020':
+            if limit < 1:
+                raise ValueError('Trackmania episode-limit override must be positive.')
+            kind = 'episode_limit_diagnostic'
+        elif protocol['environment'] == 'CarRacing-v3':
+            # Extended-limit diagnostic, labelled as in the archived NEAT 2,500-step evaluation.
+            if limit < SPEC.max_episode_steps:
+                raise ValueError('--max-episode-steps cannot be below the benchmark episode limit.')
+            kind = 'extended_limit_diagnostic'
+        else:
+            raise ValueError('Episode-limit override requires CarRacing v2 or Trackmania.')
         env_factory = partial(env_factory, max_episode_steps=limit)
         protocol.update(max_episode_steps=limit,
                         benchmark_max_episode_steps=SPEC.max_episode_steps,
-                        evaluation_kind='episode_limit_diagnostic')
-    summary = evaluate_policy(act, algorithm='NEAT' if args.checkpoint else 'random',
+                        evaluation_kind=kind)
+    summary = evaluate_policy(act, algorithm=algorithm,
                               out=args.out, seeds=range(args.seed_start, args.seed_start + args.episodes),
                               render=args.render, checkpoint=args.checkpoint,
                               env_factory=env_factory, success_fn=adapter.success,

@@ -1,0 +1,12 @@
+{
+  "training_steps": 131969,
+  "validation_steps": 55000,
+  "best_validation": 40.02235992802038,
+  "threshold_steps": null,
+  "algorithm": "PPO",
+  "run_label": "tuning-A",
+  "hyperparameter_file": "configs/tuning/ppo_carracing_v2_A.json",
+  "rounds": 11,
+  "requested_training_steps": 125000,
+  "wall_seconds": 8393.0061044
+}

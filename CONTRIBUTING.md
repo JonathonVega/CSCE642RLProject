@@ -2,15 +2,18 @@
 
 Ownership is flexible: either partner can implement NEAT, PPO or DQN. Assign one
 active owner per algorithm branch so you do not edit the same learning loop at once.
-This repository implements NEAT on CartPole and CarRacing. PPO, DQN and Trackmania are not yet implemented. See CARRACING.md for the racing contract.
+This repository implements NEAT, DQN and PPO on CartPole and CarRacing. Trackmania is not yet implemented. See CARRACING.md for the racing contract.
 
 ## Boundaries
 
 | Location | Responsibility |
 |---|---|
 | algorithms/neat_agent.py | NEAT evolution, fitness aggregation and checkpoint format |
-| algorithms/ppo.py (future) | PPO rollout collection, advantages, updates, checkpoints |
-| algorithms/dqn.py (future) | DQN replay, exploration, updates, checkpoints |
+| algorithms/ppo.py | PPO rollout collection, advantages, updates |
+| algorithms/dqn.py | DQN replay, exploration, updates |
+| algorithms/torch_common.py | DQN/PPO rounds, validation, selection, checkpoints, resume |
+| algorithms/__init__.py | Checkpoint dispatch for the shared evaluator |
+| configs/dqn_*.json, configs/ppo_*.json | DQN/PPO-only hyperparameters |
 | environments/ | Shared state/action/reward adapters and completion definitions |
 | configs/cartpole.json | Shared benchmark defaults and disjoint seed ranges |
 | configs/neat_cartpole.ini | NEAT-only hyperparameters |
@@ -19,8 +22,10 @@ This repository implements NEAT on CartPole and CarRacing. PPO, DQN and Trackman
 
 Do not force PPO and DQN into NEAT's population loop. Each algorithm owns its training
 loop. All use the same environment factory and return a frozen policy compatible
-with evaluation. Add PyTorch dependencies when those algorithms are implemented;
-the shared modules must not import PyTorch or neat-python.
+with evaluation. The shared modules (environments/, evaluation/, experiments/) must
+not import PyTorch or neat-python. DQN and PPO share one round-based trainer so their
+seeds, validation cadence, model selection and budget rule match NEAT's; each keeps
+its own learning rule. See "Matched protocol" in README.md.
 
 ## Policy interface
 
@@ -29,7 +34,7 @@ clears recurrent state before each episode. Actions must be valid integers for t
 adapter's discrete action space. Evaluation policies must disable learning and random
 exploration; agree on deterministic argmax evaluation for categorical PPO as well.
 
-Example integration for a future PPO or DQN agent:
+Example integration for any other agent:
 
 ```python
 from pathlib import Path

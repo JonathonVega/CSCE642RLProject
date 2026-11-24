@@ -1,27 +1,30 @@
 # RL Final Project
 
 This CSCE 642 project compares NEAT, PPO and DQN across CartPole, CarRacing and
-Trackmania 2020. The current checkout runs **NEAT on CartPole-v1 and CarRacing-v3**.
-PPO, DQN and Trackmania are planned experiments.
+Trackmania 2020. The current checkout runs **NEAT, DQN and PPO on CartPole-v1 and
+CarRacing-v3**. Trackmania is a planned experiment.
 
-The runnable entry points are the Python scripts `neat_cartpole.py` and
-`neat_carracing_v2.py`. The commands below show how to execute each one with
-Python 3.11. [CarRacing v2](CARRACING_V2.md) uses 66 inputs and nine discrete actions.
+The runnable entry points are `neat_cartpole.py`, `neat_carracing_v2.py`,
+`dqn_cartpole.py`, `dqn_carracing_v2.py`, `ppo_cartpole.py` and `ppo_carracing_v2.py`.
+The commands below show how to execute each one with Python 3.11 or 3.12. [CarRacing v2](CARRACING_V2.md) uses 66 inputs and nine discrete actions.
 
 ## Collaboration layout
 
-- `algorithms/neat_agent.py`: NEAT evolution and policy loading. Add `ppo.py` and
-  `dqn.py` here when implemented; ownership can change without changing shared code.
+- `algorithms/neat_agent.py`: NEAT evolution and policy loading.
+- `algorithms/dqn.py`, `algorithms/ppo.py`: DQN and PPO learning rules.
+  `algorithms/torch_common.py`: their round-based trainer that applies NEAT's
+  protocol (see [Matched protocol](#matched-protocol-for-dqn-and-ppo)).
+  `algorithms/__init__.py` loads any algorithm's checkpoint for the shared evaluator.
+- `configs/dqn_*.json`, `configs/ppo_*.json`: DQN/PPO hyperparameters only.
 - `environments/cartpole.py`: shared environment construction and protocol checks.
 - `configs/cartpole.json`: shared CartPole settings; `configs/neat_cartpole.ini`: NEAT only.
 - `evaluation/episodes.py`: algorithm-independent episode runner with an optional
   transition callback; `evaluation/evaluate.py`: frozen evaluation and common summaries.
 - `experiments/artifacts.py`: output protection, CSV logging and atomic checkpoint writes.
-- `cli.py`: command dispatch; `neat_cartpole.py`: compatible old entry point.
+- `cli.py`: command dispatch for all algorithms; `neat_cartpole.py`: compatible old entry point.
 - `tests/`: integration and shared-interface tests.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) before adding PPO or DQN. Those algorithms
-are not implemented yet. Changes to shared observations, seeds, actions or rewards
+See [CONTRIBUTING.md](CONTRIBUTING.md) before changing shared code. Changes to shared observations, seeds, actions or rewards
 must be agreed by both partners.
 
 The original root `neat_cartpole.ini` is retained only as an archived compatibility
@@ -36,7 +39,8 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-NEAT runs on CPU; no PyTorch or CUDA installation is needed for this milestone.
+All three algorithms run on CPU. DQN and PPO need PyTorch from `requirements.txt`;
+no CUDA installation is needed. NEAT-only commands never import PyTorch.
 
 ## Quick start with saved policies
 
@@ -111,11 +115,65 @@ from trusted sources. New experiments require an empty output directory.
 - Evaluation produces `episodes.csv` and `summary.json`. Episode standard deviation
   describes variability within a test run, not uncertainty across independent training runs.
 
+## Matched protocol for DQN and PPO
+
+DQN and PPO are trained fresh in this repository. No checkpoints, logs or results
+from earlier projects are used. They follow the NEAT rules above so the comparison
+stays neutral:
+
+- Same adapters, observations, nine (CarRacing) or two (CartPole) actions, unmodified
+  rewards, episode limits, success definitions and `performance_threshold` from
+  `configs/cartpole.json` / `configs/carracing_v2.json`.
+- Training episodes draw seeds from the training pool 0..99 only, with a per-round
+  stream derived from `--seed`, as NEAT draws per generation.
+- A **round** holds as many training episodes as one NEAT generation
+  (`--episodes-per-round` = population x episodes per genome). After every round,
+  the greedy policy is validated on the same validation seeds (10000..) with the same
+  `--validation-episodes`, so validation frequency and allowance match NEAT.
+- `best_policy.pkl` is selected by validation mean only; `last_policy.pkl` is the
+  latest round. Test seeds 20000..20029 are never used during training or selection.
+- Budget overshoot: the round crossing `--steps` is finished, as NEAT finishes the
+  generation crossing it. Report actual `training_steps` from `summary.json`.
+- All training interactions count, including DQN warmup and any PPO rollout left
+  unfinished at the end; validation steps are counted separately.
+- Frozen evaluation is greedy: DQN argmax Q, PPO argmax logits, no exploration or
+  learning. The same `evaluate` command and output schema serve all algorithms.
+- Hyperparameters are fixed in `configs/{dqn,ppo}_{cartpole,carracing_v2}.json` and
+  copied into each run folder. They are untuned starting values; any tuning must use
+  validation returns only.
+
+Train and test (CartPole defaults match NEAT: 200,000 steps, 150 episodes per round,
+10 validation episodes):
+
+```powershell
+.\.venv\Scripts\python.exe dqn_cartpole.py train --seed 0 --out runs/cartpole/dqn/s0_train
+.\.venv\Scripts\python.exe dqn_cartpole.py evaluate --checkpoint runs/cartpole/dqn/s0_train/best_policy.pkl --out runs/cartpole/dqn/s0_test
+.\.venv\Scripts\python.exe ppo_cartpole.py train --seed 0 --out runs/cartpole/ppo/s0_train
+```
+
+CarRacing v2 settings matching the archived NEAT v2 pilot (12 genomes x 1 track per
+generation, 5 validation tracks, 250,000 steps):
+
+```powershell
+.\.venv\Scripts\python.exe dqn_carracing_v2.py train --steps 250000 --episodes-per-round 12 --validation-episodes 5 --seed 0 --out runs/carracing/dqn/s0_train
+.\.venv\Scripts\python.exe ppo_carracing_v2.py train --steps 250000 --episodes-per-round 12 --validation-episodes 5 --seed 0 --out runs/carracing/ppo/s0_train
+```
+
+Run outputs: `training_episodes.csv` (adds `round`, `episode`, DQN `epsilon` or PPO
+`rollouts`, `gradient_updates`, `mean_loss`), `validation_episodes.csv`, `rounds.csv`
+(the counterpart of NEAT's `generations.csv`), `run.json`, `hyperparameters.json`,
+`summary.json`, and `training_state.pkl` (resumable network, optimizer, replay/rollout
+buffer and RNG states). Resume works like NEAT's: `--resume OUT/training_state.pkl --out OUT`
+with a larger total `--steps`. Training uses one CPU thread per run for deterministic
+results, so independent seeds can run in parallel.
+
 ## Next milestones
 
 1. Confirm NEAT exceeds the random baseline on CartPole across independent runs.
-2. Agree with the partner on budgets, validation allowance and shared interfaces for DQN/PPO.
-3. Compare the algorithms using the shared CarRacing v2 adapter with 66 inputs and nine actions.
+2. Confirm the matched protocol above with the partner, especially the CarRacing budget
+   and episodes per round, before final runs.
+3. Compare the algorithms on CarRacing v2 across three seeds each. NEAT v2 currently
+   has seed 0 only; seeds 1 and 2 need the same pilot settings.
 4. Add Trackmania through TMRL with the same nine abstract actions. Finalize whether
    its 77 primary lidar/speed features need additional action history for real-time delays.
 5. Test held-out tracks; leave recurrence and reduced visibility for later experiments.
