@@ -1,0 +1,13 @@
+generation,genome,training_steps,env_seed,return_,steps,success,terminated,truncated
+0,1,81,85,0.0,81,False,True,False
+0,2,162,85,1.0599999856203794,81,False,True,False
+0,3,243,85,0.0,81,False,True,False
+0,4,324,85,1.059999991208315,81,False,True,False
+1,4,405,52,1.0599999837577343,81,False,True,False
+1,2,493,52,1.069999985396862,88,False,True,False
+1,5,577,52,1.0699999928474426,84,False,True,False
+1,6,673,52,9.070000043138862,96,False,True,False
+2,6,767,97,9.060000002384186,94,False,True,False
+2,5,848,97,1.05999999307096,81,False,True,False
+2,7,1047,97,15.090000038966537,199,False,True,False
+2,8,1128,97,0.0,81,False,True,False

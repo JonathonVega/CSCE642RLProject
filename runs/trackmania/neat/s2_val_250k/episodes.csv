@@ -1,0 +1,6 @@
+env_seed,return_,steps,success,terminated,truncated
+20000,134.7700000219047,1000,False,False,True
+20001,136.58000024221838,1000,False,False,True
+20002,81.04999999515712,606,False,True,False
+20003,132.940000038594,1000,False,False,True
+20004,135.02000013925135,1000,False,False,True

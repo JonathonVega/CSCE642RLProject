@@ -1,6 +1,6 @@
 """Frozen evaluation independent of the algorithm's checkpoint format."""
-import functools
 import json
+from functools import partial
 import numpy as np
 from environments.cartpole import SPEC, make_environment
 from evaluation.episodes import run_episode
@@ -73,15 +73,25 @@ def evaluate(args, adapter=None):
         rng = np.random.default_rng(args.seed)
         act = lambda _: int(rng.integers(len(SPEC.actions)))
         algorithm = 'random'
-    env_factory, protocol = adapter.make_environment, SPEC.to_dict()
+    protocol = SPEC.to_dict()
+    env_factory = adapter.make_environment
     limit = getattr(args, 'max_episode_steps', None)
     if limit is not None:
-        # Extended-limit diagnostic, labelled as in the archived NEAT 2,500-step evaluation.
-        if limit < SPEC.max_episode_steps:
-            raise ValueError('--max-episode-steps cannot be below the benchmark episode limit.')
-        env_factory = functools.partial(adapter.make_environment, max_episode_steps=limit)
-        protocol = dict(protocol, max_episode_steps=limit, evaluation_kind='extended_limit_diagnostic',
-                        benchmark_max_episode_steps=SPEC.max_episode_steps)
+        if protocol['environment'] == 'Trackmania2020':
+            if limit < 1:
+                raise ValueError('Trackmania episode-limit override must be positive.')
+            kind = 'episode_limit_diagnostic'
+        elif protocol['environment'] == 'CarRacing-v3':
+            # Extended-limit diagnostic, labelled as in the archived NEAT 2,500-step evaluation.
+            if limit < SPEC.max_episode_steps:
+                raise ValueError('--max-episode-steps cannot be below the benchmark episode limit.')
+            kind = 'extended_limit_diagnostic'
+        else:
+            raise ValueError('Episode-limit override requires CarRacing v2 or Trackmania.')
+        env_factory = partial(env_factory, max_episode_steps=limit)
+        protocol.update(max_episode_steps=limit,
+                        benchmark_max_episode_steps=SPEC.max_episode_steps,
+                        evaluation_kind=kind)
     summary = evaluate_policy(act, algorithm=algorithm,
                               out=args.out, seeds=range(args.seed_start, args.seed_start + args.episodes),
                               render=args.render, checkpoint=args.checkpoint,

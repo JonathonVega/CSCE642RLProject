@@ -28,13 +28,15 @@ def load_policy(path, adapter=cartpole):
     if saved.get('kind') != 'policy' or saved.get('environment') != ENV:
         raise ValueError(f'Expected a {ENV} policy checkpoint.')
     adapter.check_protocol(saved)
+    if ENV == 'Trackmania2020' and adapter.live_config()[1] != saved.get('reward_sha256'):
+        raise ValueError('Reward recording changed since this policy was saved.')
     return policy(saved['genome'], saved['config'])
 
 
 def train(args, adapter=cartpole):
     SPEC = adapter.SPEC
     ENV, LIMIT = SPEC.environment, SPEC.max_episode_steps
-    env_key = 'cartpole' if ENV == 'CartPole-v1' else 'carracing'
+    env_key = 'trackmania' if ENV == 'Trackmania2020' else ('cartpole' if ENV == 'CartPole-v1' else 'carracing')
     input_size = getattr(adapter, 'INPUT_SIZE', 4 if env_key == 'cartpole' else 14)
     def rollout(env, act, seed):
         return episode(env, act, seed, success_fn=adapter.success)
@@ -47,6 +49,8 @@ def train(args, adapter=cartpole):
         if state.get('kind') != 'population' or state['out'] != str(out):
             raise ValueError('Resume needs a population checkpoint and the original output folder.')
         adapter.check_protocol(state)
+        if env_key == 'trackmania' and adapter.live_config()[1] != state.get('reward_sha256'):
+            raise ValueError('Reward recording changed since this run was saved.')
         population, settings = state['population'], state['settings']
         random.setstate(state['random_state'])
         started = time.perf_counter() - state['wall_seconds']
@@ -58,9 +62,19 @@ def train(args, adapter=cartpole):
                         train_seed_start=SPEC.train_seed_start, train_seed_count=SPEC.train_seed_count,
                         validation_seed_start=SPEC.validation_seed_start, test_seed_start=SPEC.test_seed_start)
         random.seed(args.seed)
-        config = neat.Config(neat.DefaultGenome, neat.DefaultReproduction,
+        profile = getattr(args, 'neat_profile', None) or 'baseline'
+        genome_type = neat.DefaultGenome
+        config_name = getattr(adapter, 'NEAT_CONFIG', f'neat_{env_key}.ini')
+        if profile == 'linear-output':
+            if env_key != 'trackmania':
+                raise ValueError('linear-output profile is currently for Trackmania only.')
+            from algorithms.neat_genomes import LinearOutputGenome
+            genome_type = LinearOutputGenome
+            config_name = 'neat_trackmania_linear.ini'
+        settings['neat_profile'] = profile
+        config = neat.Config(genome_type, neat.DefaultReproduction,
                              neat.DefaultSpeciesSet, neat.DefaultStagnation,
-                             str(ROOT / 'configs' / getattr(adapter, 'NEAT_CONFIG', f'neat_{env_key}.ini')))
+                             str(ROOT / 'configs' / config_name))
         config.pop_size = args.population
         population = neat.Population(config)
         config.save(str(out / 'neat_config.ini'))
@@ -73,6 +87,11 @@ def train(args, adapter=cartpole):
                         actions=SPEC.actions, reward=SPEC.reward,
                         settings=settings,
                         packages={n: version(n) for n in ['gymnasium', 'neat-python', 'numpy']})
+        if env_key == 'trackmania':
+            live, digest = adapter.live_config()
+            metadata['reward_sha256'] = digest
+            metadata['tmrl_environment'] = live['ENV']
+            state['reward_sha256'] = digest
         (out / 'run.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
     if args.steps <= state['training_steps']:
         raise ValueError('--steps must exceed the checkpoint training step count.')
@@ -95,7 +114,7 @@ def train(args, adapter=cartpole):
                 append(out / 'training_episodes.csv', dict(generation=generation,
                        genome=genome_id, training_steps=state['training_steps'], **result))
             genome.fitness = float(np.mean(returns))
-            if env_key == 'carracing':
+            if env_key in ('carracing', 'trackmania'):
                 print(f'  Genome {genome_id}: fitness={genome.fitness:.1f} steps={state["training_steps"]}', flush=True)
         winner = max(genomes, key=lambda item: item[1].fitness)[1]
         results = []
@@ -110,6 +129,8 @@ def train(args, adapter=cartpole):
         snapshot = dict(protocol=SPEC.to_dict(), kind='policy', environment=ENV, genome=winner, config=config,
                         generation=generation, training_steps=state['training_steps'],
                         validation_return=mean)
+        if env_key == 'trackmania':
+            snapshot['reward_sha256'] = state['reward_sha256']
         save(out / 'last_policy.pkl', snapshot)
         if mean > state['best_validation']:
             state['best_validation'] = mean

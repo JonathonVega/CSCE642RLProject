@@ -1,0 +1,8 @@
+{
+  "training_steps": 251564,
+  "validation_steps": 150761,
+  "best_validation": 136.1599999293685,
+  "threshold_steps": 19438,
+  "requested_training_steps": 250000,
+  "wall_seconds": 24202.04088649992
+}

@@ -1,0 +1,90 @@
+{
+  "protocol": {
+    "environment": "Trackmania2020",
+    "track": "tmrl-train",
+    "max_episode_steps": 1000,
+    "observation": "lidar76-speed1-actionhistory6-v2, speed/1000 lidar/500 clipped",
+    "actions": [
+      "left_coast",
+      "left_gas",
+      "left_brake",
+      "center_coast",
+      "center_gas",
+      "center_brake",
+      "right_coast",
+      "right_gas",
+      "right_brake"
+    ],
+    "reward": "unchanged TMRL reference-trajectory reward and finish bonus",
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "validation_episodes": 2,
+    "test_seed_start": 20000,
+    "test_episodes": 5,
+    "training_steps": 50000,
+    "performance_threshold": 100
+  },
+  "environment": "Trackmania2020",
+  "max_episode_steps": 1000,
+  "observation": "lidar76-speed1-actionhistory6-v2, speed/1000 lidar/500 clipped",
+  "actions": [
+    "left_coast",
+    "left_gas",
+    "left_brake",
+    "center_coast",
+    "center_gas",
+    "center_brake",
+    "right_coast",
+    "right_gas",
+    "right_brake"
+  ],
+  "reward": "unchanged TMRL reference-trajectory reward and finish bonus",
+  "settings": {
+    "seed": 1,
+    "population": 12,
+    "episodes_per_genome": 1,
+    "validation_episodes": 2,
+    "train_seed_start": 0,
+    "train_seed_count": 100,
+    "validation_seed_start": 10000,
+    "test_seed_start": 20000
+  },
+  "packages": {
+    "gymnasium": "1.3.0",
+    "neat-python": "1.1.0",
+    "numpy": "2.4.6"
+  },
+  "reward_sha256": "2b60b9b75c8fb238f6b82a8a076c8bca4575621be139b1717a45c4502f1ff1e0",
+  "tmrl_environment": {
+    "RTGYM_INTERFACE": "TM20LIDAR",
+    "WINDOW_WIDTH": 958,
+    "WINDOW_HEIGHT": 488,
+    "IMG_WIDTH": 64,
+    "IMG_HEIGHT": 64,
+    "IMG_GRAYSCALE": true,
+    "SLEEP_TIME_AT_RESET": 1.5,
+    "IMG_HIST_LEN": 4,
+    "RTGYM_CONFIG": {
+      "time_step_duration": 0.05,
+      "start_obs_capture": 0.04,
+      "time_step_timeout_factor": 1.0,
+      "act_buf_len": 2,
+      "benchmark": false,
+      "wait_on_done": true,
+      "ep_max_length": 1000,
+      "interface_kwargs": {
+        "save_replays": false
+      }
+    },
+    "REWARD_CONFIG": {
+      "END_OF_TRACK": 100.0,
+      "CONSTANT_PENALTY": 0.0,
+      "CHECK_FORWARD": 500,
+      "CHECK_BACKWARD": 10,
+      "FAILURE_COUNTDOWN": 10,
+      "MIN_STEPS": 70,
+      "MAX_STRAY": 100.0
+    }
+  }
+}

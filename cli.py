@@ -11,7 +11,9 @@ ALGORITHMS = ('neat', 'dqn', 'ppo')
 def main(environment='cartpole', algorithm='neat'):
     if algorithm not in ALGORITHMS:
         raise ValueError(f'Unknown algorithm: {algorithm}')
-    if environment == 'carracing_v2':
+    if environment == 'trackmania':
+        from environments import trackmania as adapter
+    elif environment == 'carracing_v2':
         from environments import carracing_v2 as adapter
     elif environment == 'carracing':
         from environments import carracing as adapter
@@ -42,6 +44,9 @@ def main(environment='cartpole', algorithm='neat'):
     tr.add_argument('--resume', type=Path)
     tr.add_argument('--render', action='store_true', help='Show training and validation episodes')
     tr.add_argument('--out', type=Path, required=True)
+    if environment == 'trackmania' and algorithm == 'neat':
+        tr.add_argument('--neat-profile', choices=['baseline', 'linear-output'],
+                        help='Fresh-run NEAT variant; resume restores the saved variant')
     for name in ['baseline', 'evaluate']:
         ev = sub.add_parser(name)
         ev.add_argument('--out', type=Path, required=True)
@@ -55,11 +60,26 @@ def main(environment='cartpole', algorithm='neat'):
         if environment == 'carracing_v2':
             ev.add_argument('--max-episode-steps', type=int,
                             help='Extended evaluation limit per attempt (e.g. 2500); training always uses the configured limit')
+        if environment == 'trackmania':
+            ev.add_argument('--max-episode-steps', type=int, help='Override the episode limit for evaluation only')
         if name == 'evaluate':
             ev.add_argument('--checkpoint', type=Path, required=True)
         else:
             ev.set_defaults(checkpoint=None)
     args = parser.parse_args()
+    if environment == 'trackmania':
+        limit = getattr(args, 'max_episode_steps', None)
+        if limit is not None and limit < 1:
+            parser.error('--max-episode-steps must be positive.')
+        if getattr(args, 'resume', None) and getattr(args, 'neat_profile', None):
+            parser.error('Resume restores its saved NEAT profile; omit --neat-profile.')
+        if getattr(args, 'record_video', False):
+            parser.error('Trackmania uses live game capture and in-game replays. See TRACKMANIA.md.')
+        if hasattr(adapter, 'live_config'):
+            adapter.live_config()
+        import time
+        print('Load tmrl-train and focus the game. Starting in 8 seconds.', flush=True)
+        time.sleep(8)
     try:
         if args.seed < 0:
             raise ValueError('Seed must be nonnegative.')

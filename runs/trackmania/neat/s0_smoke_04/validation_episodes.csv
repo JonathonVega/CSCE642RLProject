@@ -1,0 +1,4 @@
+generation,training_steps,env_seed,return_,steps,success,terminated,truncated
+0,324,10000,1.0699999909847975,81,False,True,False
+1,673,10000,9.090000050142407,100,False,True,False
+2,1128,10000,9.340000037103891,113,False,True,False

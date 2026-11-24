@@ -1,0 +1,46 @@
+{
+  "checkpoint": "runs\\trackmania\\neat\\s2_train\\best_policy.pkl",
+  "reward_sha256": "2b60b9b75c8fb238f6b82a8a076c8bca4575621be139b1717a45c4502f1ff1e0",
+  "max_episode_steps": 2500,
+  "episodes": [
+    {
+      "episode": 0,
+      "steps": 595,
+      "return_": 81.84999985061586,
+      "success": false,
+      "terminated": true,
+      "truncated": false,
+      "action_counts": {
+        "left_coast": 0,
+        "left_gas": 0,
+        "left_brake": 0,
+        "center_coast": 0,
+        "center_gas": 462,
+        "center_brake": 0,
+        "right_coast": 133,
+        "right_gas": 0,
+        "right_brake": 0
+      }
+    },
+    {
+      "episode": 1,
+      "steps": 1207,
+      "return_": 166.5900001451373,
+      "success": false,
+      "terminated": true,
+      "truncated": false,
+      "action_counts": {
+        "left_coast": 0,
+        "left_gas": 0,
+        "left_brake": 0,
+        "center_coast": 0,
+        "center_gas": 980,
+        "center_brake": 0,
+        "right_coast": 227,
+        "right_gas": 0,
+        "right_brake": 0
+      }
+    }
+  ],
+  "note": "Frozen-policy diagnostic on manually loaded map; no collision sensor. Input columns are normalized policy inputs."
+}
