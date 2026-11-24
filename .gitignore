@@ -15,3 +15,6 @@ __pycache__/
 !/runs/**/*.pt
 !/runs/**/*.pth
 /runs/**/*.tmp
+
+# Shared Trackmania reference trajectory
+!/assets/trackmania/tmrl-train/reward.pkl
