@@ -1,0 +1,12 @@
+{
+  "training_steps": 1145,
+  "validation_steps": 243,
+  "best_validation": 0.0,
+  "threshold_steps": null,
+  "algorithm": "PPO",
+  "run_label": "untuned",
+  "hyperparameter_file": "configs/ppo_trackmania.json",
+  "rounds": 3,
+  "requested_training_steps": 1000,
+  "wall_seconds": 116.97311610000907
+}

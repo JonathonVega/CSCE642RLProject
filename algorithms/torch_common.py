@@ -43,6 +43,11 @@ def load_hyperparameters(algorithm, adapter):
     return json.loads(path.read_text())
 
 
+def reward_recording(adapter):
+    """Live TMRL config and reward-recording hash; (None, None) for simulated environments."""
+    return adapter.live_config() if hasattr(adapter, 'live_config') else (None, None)
+
+
 def mlp(spec):
     """Fully connected network: input_size -> hidden... -> action_count outputs."""
     activation = {'relu': torch.nn.ReLU, 'tanh': torch.nn.Tanh}[spec['activation']]
@@ -74,6 +79,8 @@ def policy_from_checkpoint(saved, adapter=cartpole):
     if saved.get('kind') != 'policy' or saved.get('environment') != ENV:
         raise ValueError(f'Expected a {ENV} policy checkpoint.')
     adapter.check_protocol(saved)
+    if reward_recording(adapter)[1] != saved.get('reward_sha256'):
+        raise ValueError('Reward recording changed since this policy was saved.')
     network = mlp(saved['network'])
     network.load_state_dict(saved['state_dict'])
     network.eval()
@@ -101,6 +108,10 @@ def train(args, adapter=cartpole, algorithm='dqn'):
     out = args.out.resolve()
     # One thread: deterministic CPU results and independent seeds can run in parallel.
     torch.set_num_threads(1)
+    live, digest = reward_recording(adapter)
+    if live is not None:
+        from experiments.trackmania_match import require_match
+        require_match(live['ENV'], digest)
     if args.resume:
         # Load only checkpoints produced locally or obtained from a trusted partner.
         with args.resume.open('rb') as f:
@@ -109,6 +120,8 @@ def train(args, adapter=cartpole, algorithm='dqn'):
                 or state['out'] != str(out)):
             raise ValueError(f'Resume needs a {NAME} training_state.pkl and the original output folder.')
         adapter.check_protocol(state)
+        if digest != state.get('reward_sha256'):
+            raise ValueError('Reward recording changed since this run was saved.')
         settings, hyperparameters = state['settings'], state['hyperparameters']
     else:
         source = getattr(args, 'hyperparameters', None)
@@ -129,6 +142,8 @@ def train(args, adapter=cartpole, algorithm='dqn'):
                      settings=settings, hyperparameters=hyperparameters, round=0,
                      training_steps=0, validation_steps=0, best_validation=-float('inf'),
                      threshold_steps=None, wall_seconds=0.0)
+    if digest is not None:
+        state['reward_sha256'] = digest
     if args.steps <= state['training_steps']:
         raise ValueError('--steps must exceed the checkpoint training step count.')
     started = time.perf_counter() - state['wall_seconds']
@@ -147,6 +162,8 @@ def train(args, adapter=cartpole, algorithm='dqn'):
                             actions=SPEC.actions, reward=SPEC.reward, settings=settings,
                             hyperparameters=hyperparameters, torch_threads=1,
                             packages={n: version(n) for n in ['gymnasium', 'torch', 'numpy']})
+            if live is not None:
+                metadata.update(reward_sha256=digest, tmrl_environment=live['ENV'])
             (out / 'run.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
         print(f'{NAME} on CPU; {ENV}; {inputs} inputs, {actions} actions; output: {out}', flush=True)
         _rounds(args, adapter, env, agent, state, settings, out, started)
@@ -179,7 +196,8 @@ def _rounds(args, adapter, env, agent, state, settings, out, started):
             returns.append(result['return_'])
             append(out / 'training_episodes.csv', dict(round=index, episode=episode,
                    training_steps=state['training_steps'], **result, **agent.episode_fields()))
-        policy = snapshot(agent, adapter, round=index, training_steps=state['training_steps'])
+        extra = {'reward_sha256': state['reward_sha256']} if 'reward_sha256' in state else {}
+        policy = snapshot(agent, adapter, round=index, training_steps=state['training_steps'], **extra)
         act = policy_from_checkpoint(policy, adapter)
         results = []
         for seed in range(settings['validation_seed_start'],

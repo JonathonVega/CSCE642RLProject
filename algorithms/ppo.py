@@ -5,6 +5,9 @@ rounds, validation and model-selection rules as NEAT and DQN. Fixed-length rollo
 may span episode boundaries. A rollout still open when the budget round ends is
 discarded without an update; its steps still count as training interactions.
 
+Real-time environments set update_at_episode_end: the car keeps moving during an
+update, so a full rollout waits for the episode to end (extra room: episode_end_slack).
+
 Bootstrapping: true termination has zero future value. On time-limit truncation
 the critic's value of the final observation is added to the last reward, so the
 cut-off is not treated as failure. Evaluation uses argmax of the actor's logits.
@@ -26,7 +29,7 @@ class PPOAgent:
         self.optimizer = torch.optim.Adam([*self.actor.parameters(), *self.critic.parameters()],
                                           lr=hp['learning_rate'])
         self.rng = np.random.default_rng(np.random.SeedSequence([seed, AGENT_STREAM]))
-        n = hp['rollout_steps']
+        n = hp['rollout_steps'] + hp.get('episode_end_slack', 0)
         self.buffer = dict(obs=np.zeros((n, inputs), np.float32), actions=np.zeros(n, np.int64),
                            logp=np.zeros(n, np.float32), values=np.zeros(n, np.float32),
                            rewards=np.zeros(n, np.float32), ended=np.zeros(n, np.float32))
@@ -58,14 +61,15 @@ class PPOAgent:
         b['ended'][i] = float(t.terminated or t.truncated)
         self.count += 1
         self.steps += 1
-        if self.count == self.hp['rollout_steps']:
-            ended = t.terminated or t.truncated
+        ended = t.terminated or t.truncated
+        if (self.count >= self.hp['rollout_steps']
+                and (ended or not self.hp.get('update_at_episode_end', False))):
             self.update(0.0 if ended else self.value(t.next_observation))
             self.count = 0
 
     def update(self, last_value):
-        hp, b = self.hp, self.buffer
-        n = hp['rollout_steps']
+        n = self.count
+        hp, b = self.hp, {key: values[:n] for key, values in self.buffer.items()}
         advantages = np.zeros(n, np.float32)
         gae, next_value = 0.0, last_value
         for i in reversed(range(n)):

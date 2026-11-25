@@ -1,0 +1,12 @@
+{
+  "training_steps": 251113,
+  "validation_steps": 44758,
+  "best_validation": 200.44500008411705,
+  "threshold_steps": 74847,
+  "algorithm": "DQN",
+  "run_label": "untuned",
+  "hyperparameter_file": "configs/dqn_trackmania.json",
+  "rounds": 57,
+  "requested_training_steps": 250000,
+  "wall_seconds": 17126.295541599975
+}
