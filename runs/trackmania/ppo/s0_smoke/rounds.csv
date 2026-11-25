@@ -1,0 +1,4 @@
+round,training_steps,validation_steps,mean_training_return,validation_return,validation_success,gradient_updates,wall_seconds
+0,357,81,0.3774999915622175,0.0,0.0,0,39.64994879998267
+1,756,162,0.2624999941326678,0.0,0.0,0,78.2087716999813
+2,1145,243,0.352499992121011,0.0,0.0,0,116.26632340002107
