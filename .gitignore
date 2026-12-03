@@ -18,3 +18,6 @@ __pycache__/
 
 # Shared Trackmania reference trajectory
 !/assets/trackmania/tmrl-train/reward.pkl
+
+# Microsoft Office temporary lock files
+~$*

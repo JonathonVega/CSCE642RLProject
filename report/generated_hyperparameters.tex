@@ -1,0 +1,23 @@
+\begin{table}[htbp]\centering\small
+\caption{Recorded baseline settings. Trackmania DQN uses $10^{-4}$; tuned CarRacing DQN also uses $10^{-4}$. Other listed baseline settings are unchanged by that CarRacing tuning winner.}\label{tab:hp}
+\begin{tabular}{lrrr}\toprule
+Parameter & CartPole & CarRacing & Trackmania \\\midrule
+DQN hidden & [128, 128] & [256, 256] & [256, 256] \\
+DQN learning\_rate & 0.001 & 0.0005 & 0.0001 \\
+DQN gamma & 0.99 & 0.99 & 0.99 \\
+DQN batch\_size & 64 & 64 & 64 \\
+DQN warmup\_steps & 1000 & 2000 & 2000 \\
+DQN target\_sync\_every & 500 & 1000 & 1000 \\
+DQN epsilon\_decay\_steps & 10000 & 100000 & 100000 \\
+\addlinespace
+PPO hidden & [64, 64] & [128, 128] & [128, 128] \\
+PPO learning\_rate & 0.0003 & 0.0003 & 0.0003 \\
+PPO gamma & 0.99 & 0.99 & 0.99 \\
+PPO clip\_eps & 0.2 & 0.2 & 0.2 \\
+PPO gae\_lambda & 0.95 & 0.95 & 0.95 \\
+PPO entropy\_coef & 0.01 & 0.01 & 0.01 \\
+PPO rollout\_steps & 1024 & 2048 & 2048 \\
+PPO update\_epochs & 10 & 10 & 10 \\
+PPO minibatch\_size & 64 & 128 & 128 \\
+\addlinespace
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,25 @@
+\begin{table}[htbp]\centering\small
+\caption{Final evaluation returns. Entries are mean $\pm$ sample SD across three training-seed means. Success counts pool repeated attempts; they are not independent training runs.}\label{tab:results}
+\begin{tabular}{llrrr}\toprule
+Environment & Algorithm & Limit & Return & Successes \\\midrule
+CartPole & NEAT & 500 & $498.19 \pm 3.14$ & 83/90 \\
+CartPole & DQN & 500 & $452.21 \pm 82.77$ & 60/90 \\
+CartPole & PPO & 500 & $500.00 \pm 0.00$ & 90/90 \\
+\addlinespace
+CarRacing & NEAT & 1,000 & $267.53 \pm 124.98$ & 0/90 \\
+CarRacing & DQN & 1,000 & $83.97 \pm 58.90$ & 0/90 \\
+CarRacing & PPO & 1,000 & $8.16 \pm 6.48$ & 0/90 \\
+\addlinespace
+CarRacing & NEAT & 2,500 & $249.50 \pm 258.06$ & 4/90 \\
+CarRacing & DQN & 2,500 & $-64.87 \pm 56.97$ & 0/90 \\
+CarRacing & PPO & 2,500 & $-126.44 \pm 18.79$ & 0/90 \\
+\addlinespace
+Trackmania & NEAT & 1,000 & $91.52 \pm 29.35$ & 0/15 \\
+Trackmania & DQN & 1,000 & $152.16 \pm 39.13$ & 0/15 \\
+Trackmania & PPO & 1,000 & $91.98 \pm 23.59$ & 0/15 \\
+\addlinespace
+Trackmania & NEAT & 2,500 & $165.99 \pm 32.53$ & 0/15 \\
+Trackmania & DQN & 2,500 & $283.20 \pm 38.76$ & 8/15 \\
+Trackmania & PPO & 2,500 & $131.87 \pm 10.04$ & 0/15 \\
+\addlinespace
+\bottomrule\end{tabular}\end{table}

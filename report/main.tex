@@ -1,0 +1,144 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=black}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+% Title and author fields intentionally omitted for this working draft.
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{center}\large CSCE 642 Final Report Draft\end{center}
+\textbf{Repository:} \url{https://github.com/JonathonVega/CSCE642RLProject}\\
+\textbf{Video:} Unlisted YouTube URL to be added before submission.
+
+\begin{abstract}
+We compare NeuroEvolution of Augmenting Topologies (NEAT), Deep Q-Networks (DQN), and Proximal Policy Optimization (PPO) on CartPole, CarRacing, and Trackmania. Within each environment, the algorithms receive the same observations, discrete actions, and rewards. We train three independent seeds per algorithm and count interactions used to evaluate every NEAT genome. Requested training budgets are 200,000 steps for CartPole and 250,000 for each racing task, with actual overshoot and validation interactions reported separately. At the benchmark evaluation limits, mean returns across training seeds are 498.19, 452.21, and 500.00 for NEAT, DQN, and PPO on CartPole; 267.53, 83.97, and 8.16 on held-out CarRacing tracks; and 91.52, 152.16, and 91.98 on the Trackmania training map. With longer racing evaluations, NEAT finishes 4 of 90 CarRacing attempts, whereas DQN finishes 8 of 15 Trackmania attempts. These results show a change in the observed algorithm ranking across environments, but do not isolate task dimensionality as its cause. Small seed counts, unequal tuning effort, budget overshoot, real-time execution, and single-map Trackmania evaluation limit generalization of the conclusions.
+\end{abstract}
+
+\section{Introduction and motivation}
+Sequential control requires actions that preserve useful future states, rather than merely increasing immediate reward. In racing, accelerating can produce rapid progress while making the next turn impossible. Balancing a pole similarly requires anticipating how current motion changes future instability. These problems permit a comparison between methods that learn from individual transitions and methods that evaluate complete policies.
+
+DQN learns action values using temporal-difference targets \citep{mnih2015}. PPO directly updates a stochastic policy using a clipped objective \citep{schulman2017}. NEAT evolves network weights and structure using episodic fitness \citep{stanley2002}. Our contribution is an empirical comparison and shared experimental harness, not a new learning algorithm. The harness supplies common representations, action mappings, reward signals, checkpoint selection, and result schemas.
+
+The proposal asked whether gradient-based methods become relatively more effective as control demands increase (H1), and whether PPO becomes more stable and effective than DQN in racing (H2). These are hypotheses to examine, not expected outcomes to enforce. We use CartPole as a small control benchmark, emphasize CarRacing because it permits held-out procedural tracks, and treat Trackmania as a real-time extension. Input dimensionality, physics, reward, observation quality, and implementation details change together across these environments; their separate causal effects cannot be identified from this design.
+
+\section{Related work}
+DQN demonstrated that replay and a separate target network can support learning with nonlinear function approximation \citep{mnih2015}. Our baseline retains these mechanisms but uses compact vector observations and multilayer perceptrons instead of Atari pixels and convolutional encoders. It does not implement Double DQN, dueling networks, or prioritized replay. Accordingly, our conclusions concern this implementation and budget rather than the full capability of value-based reinforcement learning.
+
+PPO uses a clipped probability-ratio objective to discourage large changes on sampled actions \citep{schulman2017}. Generalized advantage estimation (GAE) provides a bias--variance tradeoff for estimating policy advantages \citep{schulman2016}. These motivate our categorical actor and learned critic. Clipping is not a guarantee of stable learning, and a poor PPO result does not by itself establish that policy gradients are unsuitable for racing.
+
+NEAT combines topology augmentation, historical markings, and speciation \citep{stanley2002}. We use its evolutionary operations through neat-python \citep{neatpython}; our code supplies environment interaction and fitness evaluation. Evolution strategies provide another example of black-box policy optimization \citep{salimans2017}, but they are not the algorithm implemented here. Their distinction between wall-clock scaling and interaction cost motivates reporting both quantities without treating them as interchangeable.
+
+Reproducibility studies emphasize sensitivity to implementation choices and random seeds \citep{henderson2018}. Statistical-evaluation work cautions against ranking methods using point estimates alone \citep{agarwal2021}. We therefore show individual training-seed results and sample standard deviations. Three seeds provide descriptive evidence, not strong evidence of universal superiority or a well-powered significance test.
+
+\section{Problem formulation}
+We model interaction using a latent environment state, an observation, an action, and a reward. The unknown dynamics induce a transition distribution $P(s_{t+1}\mid s_t,a_t)$; an observation mapping produces $o_t$. The policy acts on a shared feature vector $x_t=\phi(o_{0:t},a_{0:t-1})$. DQN and PPO use discount factor $\gamma=0.99$ during learning. Evaluation and NEAT fitness use the undiscounted episodic return
+\begin{equation}
+R=\sum_{t=0}^{T-1}r_t.
+\end{equation}
+Thus, identical reward signals do not imply identical optimization objectives: discounting, bootstrapping, and policy-gradient estimation are algorithm-specific choices.
+
+The compact racing observations are not guaranteed to be Markov states. A screenshot-derived boundary representation omits hidden geometry and may not uniquely specify heading, momentum, or tire dynamics. Trackmania includes a short observation/action history but no learned recurrent memory. Actions affect future motion and the observations available later in the episode, making the task sequential even when the policy network is feed-forward.
+
+\subsection{CartPole}
+CartPole-v1 supplies four native variables: cart position and velocity, pole angle and angular velocity. We use them without normalization and select left or right force. The reward is the unmodified Gymnasium reward \citep{gymnasium}. Episodes last at most 500 steps. Our success metric requires reaching that limit without physical termination. The validation-return threshold of 475 is a separate metric and must not be confused with per-episode success.
+
+\subsection{CarRacing}
+CarRacing-v3 supplies a $96\times96$ RGB observation and procedural tracks \citep{carracing}. The final v2 adapter produces 66 inputs: 13 road-range features, a $6\times8$ road-occupancy grid, four nearest-visible-road descriptors, and simulator speed divided by 100. The recovery mask excludes the car region and HUD. Speed is privileged simulator telemetry available equally to all algorithms; this is not an image-only comparison. Track coverage is recorded for evaluation but is not supplied as a policy input.
+
+We construct the continuous environment and map nine discrete actions, the combinations of left/center/right steering and coast/gas/brake, to its controls. This differs from Gymnasium's built-in five-action mode. The environment reward is unchanged: new road tiles earn progress reward and each step incurs a cost. Lap completion follows the environment's lap flag with a configured coverage threshold of 0.95. Training episodes have a 1,000-step limit; frozen policies are evaluated separately at 1,000 and 2,500 steps.
+
+\subsection{Trackmania}
+TMRL supplies the real-time interface, screenshot-derived lidar, telemetry, and reference-trajectory reward \citep{tmrl}. The policy receives 83 inputs: speed divided by 1,000, four frames of 19 lidar measurements divided by 500, and two prior three-component controls. Values are clipped to the adapter's prescribed ranges. These lidar measurements are image-based ranges, not calibrated physical-distance sensors. The same nine abstract actions map to gas, brake, and steering controls.
+
+All runs use the \texttt{tmrl-train} map and the same recorded reference trajectory. The map SHA-256 begins \texttt{e3499c05}; the reward-recording hash begins \texttt{2b60b9b7}. Recording a trajectory defines progress reward; it does not supply action labels for imitation. The target control period is 0.05 seconds. Native finish telemetry defines completion, rather than a return threshold. After an initial 70-step grace period, the configured no-progress rule can terminate an attempt after more than ten consecutive no-progress steps. This permits little recovery time after a collision.
+
+Training and benchmark-return evaluation use 1,000 steps, nominally 50 seconds. A separate completion evaluation allows 2,500 steps, nominally 125 seconds. These are nominal durations because real-time scheduling can delay control updates. All evaluation attempts use the same training map. Labels 20000--20004 identify repetitions; they do not generate unseen Trackmania tracks.
+
+\section{Algorithms and experimental procedure}
+\subsection{Learning rules}
+The DQN agent uses epsilon-greedy exploration, uniform replay, an Adam optimizer, Huber temporal-difference loss, gradient clipping, and hard target-network synchronization. Its target is
+\begin{equation}
+y_t=r_t+\gamma(1-d_t)\max_a Q_{\mathrm{target}}(x_{t+1},a),
+\end{equation}
+where $d_t$ denotes true termination. Time-limit truncation preserves bootstrapping. Target synchronization intervals in the implementation count gradient updates, not automatically environment steps.
+
+PPO uses separate actor and critic MLPs. The actor samples categorical actions in training and selects the largest logit in evaluation. With probability ratio $\rho_t$, advantage estimate $\hat A_t$, and clip parameter $\epsilon$, the clipped objective is
+\begin{equation}
+L^{\mathrm{clip}}=\mathbb{E}_t\!\left[\min\!\left(\rho_t\hat A_t,
+\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\right)\right].
+\end{equation}
+The implementation adds value loss and entropy regularization, uses GAE, and bootstraps time-limit truncations. In Trackmania, updates wait until an episode ends so optimization does not occupy the live driving interval. Partial rollout data remaining at a training-round boundary are discarded without an update, although those interactions still count against the budget. This is an implementation limitation that can reduce effective data use.
+
+NEAT uses mean episodic return as genome fitness. Every genome's interaction counts toward training cost. CartPole uses 50 genomes and three episodes per genome; final racing runs use 12 genomes and one episode per genome. Within a generation, genomes use the same sampled environment seeds. Baseline networks are feed-forward with tanh activations; discrete actions are selected by argmax. Evolutionary operators are provided by neat-python rather than reimplemented.
+
+\subsection{Budgets and policy selection}
+Training seeds are 0, 1, and 2. Gymnasium training episodes draw from environment seeds 0--99. Validation uses ten fixed seeds beginning at 10000 for CartPole and five for CarRacing. Frozen tests use 30 seeds, 20000--20029. Trackmania uses two repeated validation attempts and five frozen evaluation attempts per training seed, on its one map.
+
+Requested interaction budgets are 200,000 for CartPole and 250,000 for racing. Training completes the generation or round crossing the target. DQN/PPO rounds use 150 training episodes for CartPole and 12 for racing. This matches the nominal episode count of a NEAT generation, not necessarily its interactions, seed sequence, or computational cost. NEAT reuses generation seeds across genomes, whereas gradient agents sample episode seeds within each round. All final policies are selected by mean validation return, not by final-test results.
+
+Actual training and validation totals are recorded separately in Appendix~\ref{sec:accounting}. The largest notable CartPole overshoot is PPO seed 0 at 262,936 steps, 31.5\% above its 200,000-step target. CarRacing NEAT uses roughly 259,000--260,000 steps while the gradient runs are closer to 250,000--252,000. Trackmania NEAT consumes substantially more validation interactions than DQN/PPO. Therefore the study does not provide exactly equal total-interaction budgets.
+
+\subsection{Hyperparameter selection and development}
+Table~\ref{tab:hp} records central gradient-agent settings. These baseline values are the initial configurations recorded in the repository; the available records do not establish a systematic search for every initial choice. They should not be described as optimal values. NEAT's 12-genome racing setup was used for feasible pilots; no systematic population-size search is documented.
+
+CarRacing DQN and PPO each have a documented four-candidate sweep with two separate tuning seeds (100 and 101), giving eight runs per algorithm at a requested 125,000 steps per run. Selection uses mean best validation return across the two tuning seeds. DQN candidate B reduces learning rate to $10^{-4}$ and is retrained on seeds 0--2. PPO selects candidate A, its original settings; the existing PPO runs are reused and are not additional independent trials. We report tuned DQN separately from the baseline comparison. The tuning interactions are additional to the final-run budgets.
+
+CarRacing's observation representation was revised after early v1 failures: the original 14-input ray/speed representation was expanded with road-recovery features. This is development guided by pilot behavior, not a controlled representation ablation. Trackmania was progressively investigated at 50k, 150k, and 250k budgets, and the longer evaluation limit was adopted after inspecting timeouts. A separate linear-output NEAT pilot attempted to address saturated action scores but did not improve the seed-0 five-attempt evaluation at 50k. It is excluded from the baseline comparison. These adaptive decisions and unequal tuning efforts constrain causal claims.
+
+\input{generated_hyperparameters.tex}
+
+\section{Results}
+We first average evaluation return within each trained policy, then calculate the mean and sample standard deviation across the three training-seed means. Figure~\ref{fig:returns} displays each seed alongside the aggregate. Error bars are descriptive across-seed standard deviations, not confidence intervals. Ninety episodes in a Gymnasium cell represent three trained policies, not 90 independent training runs. We do not report a significance claim from these small samples.
+
+\input{generated_results.tex}
+\input{generated_figures.tex}
+
+\subsection{CartPole}
+PPO reaches a mean return of 500 for every seed. NEAT is close to the ceiling, averaging 498.19, while DQN averages 452.21 because one seed averages 356.63. Success counts are 90/90 for PPO, 83/90 for NEAT, and 60/90 for DQN. A saved 30-episode random-action baseline averages 24.47, with episode-level standard deviation 13.07; this is one baseline evaluation, not three independent training runs. All three methods substantially exceed that observed baseline. The ceiling and differing actual budgets make small distinctions between PPO and NEAT difficult to interpret.
+
+\subsection{CarRacing as the main comparison}
+On held-out tracks at 1,000 steps, NEAT averages 267.53, baseline DQN 83.97, and PPO 8.16. Tuned DQN averages 88.45. At 2,500 steps, NEAT finishes four of 90 attempts; all four are from seed 0. Neither DQN configuration nor PPO finishes a lap. NEAT's seed-mean returns at the longer limit are 490.74, 280.37, and $-22.61$, demonstrating substantial variability despite its better aggregate result.
+
+The longer limit can lower return for a stalled car because the environment keeps charging the step penalty. For example, baseline DQN averages $-64.87$ at 2,500 steps, compared with 83.97 at 1,000. This is a change in evaluation horizon, not evidence that the policy deteriorated during evaluation. Coverage and finish counts help distinguish continued exploration from repeated stationary penalties. Earlier successes on validation tracks must not be substituted for these held-out results.
+
+\subsection{Trackmania}
+DQN has the highest observed mean benchmark return, 152.16, compared with 91.52 for NEAT and 91.98 for PPO. At 2,500 steps, DQN completes 8/15 attempts: 2/5, 3/5, and 3/5 across its training seeds. NEAT and PPO complete 0/15. These results demonstrate repeatable finishing behavior on one map, not transfer to other maps. Five attempts per policy provide only limited resolution for estimating its finish probability.
+
+The longer evaluation separates insufficient time from driving failure. Some NEAT policies reach the short limit, but many longer attempts end early after collisions and insufficient progress. Diagnostic traces of seed 2's selected policy show only straight-with-gas and right-with-coast actions in two recorded attempts, with no left steering or brake choices. The leading tanh scores are nearly saturated and separated by tiny margins. This is an observed numerical concern, not proof of the cause of wall collisions. The later linear-output pilot's continued failures reinforce that distinction.
+
+\section{Discussion and limitations}
+The completed results do not support a simple monotonic ranking by task complexity. NEAT remains competitive on CartPole and leads our CarRacing configurations, while DQN leads Trackmania. This is compatible with part of H1 but does not establish its claim about dimensionality or sample efficiency. H2 is not supported by the racing results: PPO does not exceed DQN in either racing environment under the tested settings. Final-return rankings alone also cannot establish learning speed; validation curves are provided for context in Appendix~\ref{sec:curves}.
+
+The shared adapters are a strength: algorithms within an environment receive the same compact observations, nine-action racing controls, and reward. Frozen evaluation, protected output folders, and saved configuration/checkpoint records make results inspectable. CarRacing's separate track seeds support a genuine held-out evaluation.
+
+Important deficiencies remain. Compact hand-engineered features may favor some policies and lose information useful to richer visual models. Our discrete PPO policy does not test the advantages of continuous control. Training architectures, exploration rules, and tuning effort differ. Budget overshoot and validation interaction totals are unequal; validation also influences checkpoint selection, so it is not free information. CartPole has a ceiling effect, and three training seeds are too few for broad statistical claims. No matched random-action racing baseline is established in the inspected final results.
+
+Real-time Trackmania introduces machine, window-focus, and scheduling sensitivity. Some training logs contain timing warnings. DQN/PPO seed 0 evaluations were collected by the partner; seeds 1 and 2 were evaluated later on the local computer using a persistent virtual controller. The latter preserves the native reset logic while avoiding controller disconnects between jobs, but execution conditions were not perfectly identical. The 1,000-step training horizon also limits practice on later track sections. Longer evaluation changes available time but cannot compensate for missing training experience or poor recovery. Held-out Trackmania maps, recurrent policies, continuous actions, and systematic memory ablations remain future work.
+
+\section{Code provenance and reproducibility}
+The project combines repository-specific adapters, training harnesses, DQN/PPO learning rules, policy loading, logging, evaluation, and diagnostic tooling with external infrastructure. Gymnasium supplies CartPole and CarRacing; CarRacing uses Box2D physics \citep{gymnasium,carracing}. neat-python supplies NEAT reproduction, mutation, crossover, and speciation \citep{neatpython}. PyTorch supplies tensor computation, automatic differentiation, network modules, and optimizers \citep{pytorch}. TMRL supplies the Trackmania interface, lidar extraction, telemetry access, and trajectory reward, with rtgym timing, Openplanet game plugins, and vgamepad control \citep{tmrl,rtgym,openplanet,vgamepad}. TMRL's pretrained SAC policies are not the reported DQN/PPO/NEAT agents.
+
+Generative-AI assistance was used in code development, debugging, experiment execution, analysis, and preparation of this working draft. The authors must verify the implementation and references and revise the submitted prose to comply with the course's own-writing requirement. This disclosure does not replace source-code citations or individual contribution statements.
+
+Repository run folders contain training summaries, episode-level evaluation results, configuration snapshots, and checkpoints. The current comparison scripts regenerate CarRacing and Trackmania tables. The draft's data-generation script also exports per-seed results and plotting coordinates from these artifacts. Package and hardware differences should be interpreted as reproducibility limitations rather than hidden by identical nominal budgets.
+
+\section{Conclusion}
+Under the tested representations and budgets, no algorithm dominates all three domains. PPO attains the CartPole ceiling, NEAT produces the highest held-out CarRacing returns and the only completed laps there, and DQN provides the strongest Trackmania result with 8/15 finishes on the training map. The main contribution is a documented comparison of these implementations, including failures and experimental limitations. More independent seeds, better-controlled interaction accounting, equal tuning allowances, and held-out Trackmania maps are necessary before drawing broader conclusions about algorithm families.
+
+\clearpage
+\appendix
+\section{Interaction accounting}\label{sec:accounting}
+\input{generated_accounting.tex}
+\section{Validation learning curves}\label{sec:curves}
+Each thin line is one training seed's validation return at its recorded checkpoints. These are validation results used for model selection, not held-out-test learning curves. The axes use actual training interactions; validation interactions are reported separately. Lines are not extended beyond the recorded run or averaged across different validation schedules.
+\input{generated_curves.tex}
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,33 @@
+\begin{figure}[htbp]\centering
+\begin{minipage}{0.32\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5cm,title={CartPole},xtick={1,2,3},xticklabels={NEAT,DQN,PPO},tick label style={font=\scriptsize},title style={font=\small},xmin=0.5,xmax=3.5,ylabel={Return},ylabel style={font=\scriptsize},scaled y ticks=false]
+\addplot+[only marks,mark=square*,color=blue!70!black,error bars/.cd,y dir=both,y explicit] coordinates {(1,498.188889) +- (0,3.136936)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(0.9,494.566667) (1.0,500.000000) (1.1,500.000000)};
+\addplot+[only marks,mark=square*,color=red!70!black,error bars/.cd,y dir=both,y explicit] coordinates {(2,452.211111) +- (0,82.772784)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(1.9,500.000000) (2.0,356.633333) (2.1,500.000000)};
+\addplot+[only marks,mark=square*,color=green!50!black,error bars/.cd,y dir=both,y explicit] coordinates {(3,500.000000) +- (0,0.000000)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(2.9,500.000000) (3.0,500.000000) (3.1,500.000000)};
+\end{axis}\end{tikzpicture}\end{minipage}
+\begin{minipage}{0.32\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5cm,title={CarRacing},xtick={1,2,3},xticklabels={NEAT,DQN,PPO},tick label style={font=\scriptsize},title style={font=\small},xmin=0.5,xmax=3.5,ylabel={Return},ylabel style={font=\scriptsize},scaled y ticks=false]
+\addplot+[only marks,mark=square*,color=blue!70!black,error bars/.cd,y dir=both,y explicit] coordinates {(1,267.525904) +- (0,124.975280)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(0.9,341.098647) (1.0,338.252831) (1.1,123.226234)};
+\addplot+[only marks,mark=square*,color=red!70!black,error bars/.cd,y dir=both,y explicit] coordinates {(2,83.965412) +- (0,58.903474)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(1.9,100.225606) (2.0,18.639828) (2.1,133.030803)};
+\addplot+[only marks,mark=square*,color=green!50!black,error bars/.cd,y dir=both,y explicit] coordinates {(3,8.160056) +- (0,6.479517)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(2.9,15.535156) (3.0,5.563412) (3.1,3.381601)};
+\end{axis}\end{tikzpicture}\end{minipage}
+\begin{minipage}{0.32\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5cm,title={Trackmania},xtick={1,2,3},xticklabels={NEAT,DQN,PPO},tick label style={font=\scriptsize},title style={font=\small},xmin=0.5,xmax=3.5,ylabel={Return},ylabel style={font=\scriptsize},scaled y ticks=false]
+\addplot+[only marks,mark=square*,color=blue!70!black,error bars/.cd,y dir=both,y explicit] coordinates {(1,91.521333) +- (0,29.348089)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(0.9,83.410000) (1.0,67.082000) (1.1,124.072000)};
+\addplot+[only marks,mark=square*,color=red!70!black,error bars/.cd,y dir=both,y explicit] coordinates {(2,152.160667) +- (0,39.126318)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(1.9,144.644000) (2.0,117.338000) (2.1,194.500000)};
+\addplot+[only marks,mark=square*,color=green!50!black,error bars/.cd,y dir=both,y explicit] coordinates {(3,91.980000) +- (0,23.586114)};
+\addplot+[only marks,mark=o,mark size=2pt,color=black] coordinates {(2.9,99.048000) (3.0,65.668000) (3.1,111.224000)};
+\end{axis}\end{tikzpicture}\end{minipage}
+\caption{Benchmark-limit return. Hollow circles show individual training seeds; squares and error bars show their mean and sample SD. Each panel has its own return scale. CartPole uses 500 steps; racing panels use 1,000.}\label{fig:returns}
+\end{figure}
