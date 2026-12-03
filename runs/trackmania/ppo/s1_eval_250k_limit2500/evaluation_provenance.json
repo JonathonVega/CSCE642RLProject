@@ -1,0 +1,7 @@
+{
+  "checkpoint_sha256": "a7a4589be6f4a93531c17e8bc9fe9a2fca6174fc3af69d11971d72af7b2e5d67",
+  "checkpoint_unchanged": true,
+  "batch_script": "evaluate_trackmania_batch.py",
+  "shared_controller": true,
+  "algorithm_seed": 1
+}

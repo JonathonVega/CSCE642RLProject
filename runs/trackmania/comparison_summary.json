@@ -1,0 +1,200 @@
+[
+  {
+    "algorithm": "NEAT",
+    "seed": 0,
+    "limit": 1000,
+    "mean_return": 83.40999983586372,
+    "episode_return_std": 37.20820061677213,
+    "completed_laps": 0,
+    "actual_training_steps": 251095,
+    "validation_steps": 110649,
+    "source": "runs/trackmania/neat/s0_val_250k_limit1000"
+  },
+  {
+    "algorithm": "NEAT",
+    "seed": 0,
+    "limit": 2500,
+    "mean_return": 130.2599997650832,
+    "episode_return_std": 92.21713660884006,
+    "completed_laps": 0,
+    "actual_training_steps": 251095,
+    "validation_steps": 110649,
+    "source": "runs/trackmania/neat/s0_val_250k_limit2500"
+  },
+  {
+    "algorithm": "NEAT",
+    "seed": 1,
+    "limit": 1000,
+    "mean_return": 67.08199983760714,
+    "episode_return_std": 32.80135258285873,
+    "completed_laps": 0,
+    "actual_training_steps": 250926,
+    "validation_steps": 99774,
+    "source": "runs/trackmania/neat/s1_val_250k_limit1000"
+  },
+  {
+    "algorithm": "NEAT",
+    "seed": 1,
+    "limit": 2500,
+    "mean_return": 173.81199969872833,
+    "episode_return_std": 86.24173555646907,
+    "completed_laps": 0,
+    "actual_training_steps": 250926,
+    "validation_steps": 99774,
+    "source": "runs/trackmania/neat/s1_val_250k_limit2500"
+  },
+  {
+    "algorithm": "NEAT",
+    "seed": 2,
+    "limit": 1000,
+    "mean_return": 124.07200008742511,
+    "episode_return_std": 21.5420049701891,
+    "completed_laps": 0,
+    "actual_training_steps": 251564,
+    "validation_steps": 150761,
+    "source": "runs/trackmania/neat/s2_val_250k"
+  },
+  {
+    "algorithm": "NEAT",
+    "seed": 2,
+    "limit": 2500,
+    "mean_return": 193.88999991193413,
+    "episode_return_std": 36.81250696625455,
+    "completed_laps": 0,
+    "actual_training_steps": 251564,
+    "validation_steps": 150761,
+    "source": "runs/trackmania/neat/s2_val_250k_limit2500"
+  },
+  {
+    "algorithm": "DQN",
+    "seed": 0,
+    "limit": 1000,
+    "mean_return": 144.64400009289383,
+    "episode_return_std": 72.50848637738913,
+    "completed_laps": 0,
+    "actual_training_steps": 250676,
+    "validation_steps": 38977,
+    "source": "runs/trackmania/dqn/s0_eval_250k"
+  },
+  {
+    "algorithm": "DQN",
+    "seed": 0,
+    "limit": 2500,
+    "mean_return": 244.7740001603961,
+    "episode_return_std": 142.5754659270981,
+    "completed_laps": 2,
+    "actual_training_steps": 250676,
+    "validation_steps": 38977,
+    "source": "runs/trackmania/dqn/s0_eval_250k_limit2500"
+  },
+  {
+    "algorithm": "DQN",
+    "seed": 1,
+    "limit": 1000,
+    "mean_return": 117.33800000064075,
+    "episode_return_std": 62.518533665839726,
+    "completed_laps": 0,
+    "actual_training_steps": 253988,
+    "validation_steps": 40558,
+    "source": "runs/trackmania/dqn/s1_eval_250k"
+  },
+  {
+    "algorithm": "DQN",
+    "seed": 1,
+    "limit": 2500,
+    "mean_return": 282.5360009301454,
+    "episode_return_std": 133.0319926642353,
+    "completed_laps": 3,
+    "actual_training_steps": 253988,
+    "validation_steps": 40558,
+    "source": "runs/trackmania/dqn/s1_eval_250k_limit2500"
+  },
+  {
+    "algorithm": "DQN",
+    "seed": 2,
+    "limit": 1000,
+    "mean_return": 194.50000004470348,
+    "episode_return_std": 4.703445523691247,
+    "completed_laps": 0,
+    "actual_training_steps": 251113,
+    "validation_steps": 44758,
+    "source": "runs/trackmania/dqn/s2_eval_250k"
+  },
+  {
+    "algorithm": "DQN",
+    "seed": 2,
+    "limit": 2500,
+    "mean_return": 322.2779996622354,
+    "episode_return_std": 81.4929665266485,
+    "completed_laps": 3,
+    "actual_training_steps": 251113,
+    "validation_steps": 44758,
+    "source": "runs/trackmania/dqn/s2_eval_250k_limit2500"
+  },
+  {
+    "algorithm": "PPO",
+    "seed": 0,
+    "limit": 1000,
+    "mean_return": 99.04800003319978,
+    "episode_return_std": 49.18499421691143,
+    "completed_laps": 0,
+    "actual_training_steps": 253417,
+    "validation_steps": 52217,
+    "source": "runs/trackmania/ppo/s0_eval_250k"
+  },
+  {
+    "algorithm": "PPO",
+    "seed": 0,
+    "limit": 2500,
+    "mean_return": 123.15400003306567,
+    "episode_return_std": 73.09280801436793,
+    "completed_laps": 0,
+    "actual_training_steps": 253417,
+    "validation_steps": 52217,
+    "source": "runs/trackmania/ppo/s0_eval_250k_limit2500"
+  },
+  {
+    "algorithm": "PPO",
+    "seed": 1,
+    "limit": 1000,
+    "mean_return": 65.66800015084445,
+    "episode_return_std": 28.322100579664646,
+    "completed_laps": 0,
+    "actual_training_steps": 250118,
+    "validation_steps": 52339,
+    "source": "runs/trackmania/ppo/s1_eval_250k"
+  },
+  {
+    "algorithm": "PPO",
+    "seed": 1,
+    "limit": 2500,
+    "mean_return": 142.85600010752677,
+    "episode_return_std": 54.95503126665355,
+    "completed_laps": 0,
+    "actual_training_steps": 250118,
+    "validation_steps": 52339,
+    "source": "runs/trackmania/ppo/s1_eval_250k_limit2500"
+  },
+  {
+    "algorithm": "PPO",
+    "seed": 2,
+    "limit": 1000,
+    "mean_return": 111.22400010935962,
+    "episode_return_std": 58.27907647851431,
+    "completed_laps": 0,
+    "actual_training_steps": 255275,
+    "validation_steps": 43715,
+    "source": "runs/trackmania/ppo/s2_eval_250k"
+  },
+  {
+    "algorithm": "PPO",
+    "seed": 2,
+    "limit": 2500,
+    "mean_return": 129.6060001179576,
+    "episode_return_std": 74.64865940617584,
+    "completed_laps": 0,
+    "actual_training_steps": 255275,
+    "validation_steps": 43715,
+    "source": "runs/trackmania/ppo/s2_eval_250k_limit2500"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "C:\\Users\\JFVeg\\Desktop\\TexasA&M\\RL Final Project\\.venv\\Scripts\\python.exe",
+    "neat_carracing_v2.py",
+    "evaluate",
+    "--checkpoint",
+    "runs\\carracing\\neat\\s1_train\\best_policy.pkl",
+    "--seed-start",
+    "20000",
+    "--episodes",
+    "30",
+    "--max-episode-steps",
+    "1000",
+    "--out",
+    "runs\\carracing\\neat\\s1_test"
+  ],
+  "checkpoint_sha256": "b352281db148ac44360e32f494cce34fe654e319eda6caea16993197c2be4fc7",
+  "checkpoint_unchanged": true
+}
